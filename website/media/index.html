@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NAL Media Access</title>
+<style>
+:root{color-scheme:dark;--accent:#b7d4f4;--muted:#b9c4d3;--line:#394655}*{box-sizing:border-box}body{margin:0;background:#11161d;color:#f7f7f9;font:16px/1.5 system-ui,sans-serif}header{border-bottom:1px solid var(--line);background:#11161d}.bar,main{max-width:1120px;margin:auto;padding:0 24px}.bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.12em;font-weight:800}.mark{background:linear-gradient(150deg,#f0f4fa,#a5b3c6);color:#101824;font-size:22px;letter-spacing:-.08em;font-weight:950;font-style:italic;padding:1px 11px}.hero{background:linear-gradient(110deg,#18212d 30%,#2b4160);border-bottom:1px solid var(--line);padding:55px 0 48px}h1{font-size:clamp(47px,9vw,94px);font-weight:950;line-height:.94;letter-spacing:-.07em;margin:0 0 16px;text-transform:uppercase}p{margin:0 0 16px;color:var(--muted)}.hero p{max-width:580px;color:#dce6f4;margin:0}.layout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(225px,1fr);gap:24px;padding-block:32px 65px}section,aside{background:#1a222d;border:1px solid var(--line);border-radius:12px;padding:24px;min-width:0}aside{align-self:start}h2,h3{line-height:1.2;margin:0 0 10px}h3{font-size:18px}.eyebrow{color:#b7d4f4;font-size:13px;letter-spacing:.14em;font-weight:800;margin-bottom:13px}.muted{color:var(--muted);font-size:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:650}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #536277;border-radius:6px;background:#111820;color:inherit;font:inherit}textarea{min-height:82px;resize:vertical}button{background:var(--accent);border:1px solid transparent;border-radius:6px;color:#101824;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}button:hover{background:#d4e5fa}.secondary:hover{background:#273448}.secondary{background:transparent;border-color:#596a80;color:inherit}.actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}.choice{display:flex;gap:10px;align-items:baseline;padding:8px 0}.choice input{accent-color:var(--accent)}fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:8px;font-weight:750}.detail,.result{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px}.detail label{margin-bottom:9px}.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}.steps span{border-bottom:2px solid #4c5a6e;padding:5px 8px;font-size:14px;color:var(--muted)}.steps [aria-current]{border-color:var(--accent);color:white}.badge{display:inline-block;color:#d9e9fc;font-size:13px;padding:3px 8px;border:1px solid #557294;border-radius:20px}a{color:#c9e0fb}li{margin-bottom:7px}:focus-visible{outline:2px solid #cadff9;outline-offset:3px}[hidden]{display:none!important}@media(max-width:700px){.layout,.fields{grid-template-columns:1fr}.bar,main{padding-inline:16px}section,aside{padding:18px}.hero{padding:38px 0}}
+details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #596a80;border-radius:6px;background:#111820}.choices{padding:8px 12px;border:1px solid var(--line);border-radius:6px;margin-top:6px}.event-form{margin-top:16px}.event-form label{margin-bottom:12px}
+</style>
+<header><div class="bar"><div class="brand"><span class="mark">NAL</span> NATIONAL ARENA LEAGUE</div><button type="button" class="secondary" id="toggle">Check status</button></div></header>
+<div class="hero"><main><div class="eyebrow">NATIONAL ARENA LEAGUE COMMUNICATIONS</div><h1>Media Access</h1><p>Apply for interviews, game-day credentials, filming permission, and other access to the National Arena League.</p></main></div>
+<main class="layout"><section>
+<div id="apply"><div class="steps" aria-label="Application progress"><span>Outlet</span><span>Coverage</span><span>Access</span><span>Acknowledgment</span></div>
+<form id="application">
+<fieldset class="stage"><legend>About you and your outlet</legend><div class="fields">
+<label>Outlet, show, or channel name<input name="outlet" required></label><label>Full name and role<input name="person" required></label>
+<label>Email for application updates<input type="email" name="email" required></label><label>Phone number (optional)<input type="tel" name="phone"></label>
+<label>Website, podcast feed, or public profile<input type="url" name="profile" placeholder="https://" required></label><label>Publication frequency<select name="frequency"><option>Weekly or more</option><option>Several times a month</option><option>Monthly</option><option>Seasonally</option><option>Occasional</option><option>Preparing to launch</option></select></label>
+<fieldset class="wide" id="formats"><legend>What kind of media do you produce?</legend></fieldset></div></fieldset>
+<fieldset class="stage" hidden disabled><legend>Your work and planned coverage</legend><div class="fields">
+<label class="wide">Work sample or pilot link<input type="url" name="sample" placeholder="https://"></label><label>Second example (optional)<input type="url" name="sample2"></label><label>Third example (optional)<input type="url" name="sample3"></label>
+<label class="wide">What NAL coverage are you planning?<textarea name="coverage" placeholder="Describe what you’ll produce and where it will appear. If you’re launching, describe your coverage proposal." required></textarea></label>
+<label class="wide">Which teams are you interested in covering?<input name="teams" placeholder="Teams or league-wide coverage" required></label>
+<label>How are you applying?<select name="assignment" id="assignment"><option>On behalf of an outlet</option><option>Independently</option><option>On assignment</option></select></label>
+<label>Relevant NAL team, player, or sponsor relationship?<select name="relationship" id="relationship"><option>No</option><option>Yes</option></select></label>
+<label class="wide" id="assign-detail" hidden>Who commissioned the coverage? Include an assigning contact.<input name="assign_contact" disabled required></label>
+<label class="wide" id="relation-detail" hidden>Briefly describe the relationship.<textarea name="relation_detail" disabled required></textarea></label>
+</div></fieldset>
+<fieldset class="stage" hidden disabled><legend>What access are you requesting?</legend><p>Select the types of access you want. Once approved, you can return to request specific games or events.</p><details id="access-menu"><summary id="access-summary">Select access types</summary><div class="choices" id="options"></div></details></fieldset>
+<fieldset class="stage" hidden disabled><legend>Applicant acknowledgment</legend>
+<label class="choice"><input type="checkbox" required>I confirm that the information I’ve provided is accurate and that I am authorized to apply on behalf of the outlet or assignment listed.</label>
+<label class="choice"><input type="checkbox" required>I understand that the NAL may verify my outlet, review publicly available examples of my work, and contact an assigning editor or producer I list.</label>
+<label class="choice"><input type="checkbox" required>I agree to follow the applicable NAL, team, venue, and event rules. I understand that approval applies to the access listed in my decision.</label></fieldset>
+<p id="error" role="alert" class="eyebrow" hidden></p>
+<div class="actions"><button class="secondary" type="button" id="back" hidden>Back</button><button id="next">Continue</button></div></form>
+<div id="receipt" hidden tabindex="-1"><h2>Application submitted</h2><p id="reference"></p><p>Save your reference number. Use your application email to check for updates.</p><button id="view-receipt">Check application status</button></div></div>
+<div id="status" hidden><h2>Check application status</h2><p>Enter the email you applied with to receive a secure sign-in link.</p>
+<form id="sign-in-email"><label>Application email<input name="email" type="email" required></label><div class="actions"><button>Send sign-in link</button></div></form>
+<button id="confirm-link" hidden>Confirm sign-in</button> <button id="sign-out" class="secondary" hidden>Sign out</button><p id="status-note" role="status"></p><div id="results" aria-live="polite"></div>
+<div id="event-area" hidden><button type="button" id="request-event">Request event access</button>
+<form id="event-form" class="detail event-form" hidden><h3>Request access to an event</h3>
+<label>Approved outlet<select name="application" required></select></label><label>Game or event<input name="event" required></label>
+<label>Event date<input name="date" type="date" required></label>
+<label>Access requested<select name="event-access"><option>Press seating or media availability</option><option>Photography</option><option>Filming or livestreaming</option><option>Other event access</option></select></label>
+<label>Names and roles of attendees<textarea name="crew" required></textarea></label>
+<button>Submit event request</button></form>
+</div><div id="event-requests" aria-live="polite"></div></div>
+</section><aside><div class="eyebrow">MEDIA CREDENTIALS</div><h3>What to expect</h3><ul class="muted"><li>Share your outlet information and examples of your work.</li><li>Choose the access you need and return after approval to request specific events.</li><li>Return here to see decisions and next steps.</li></ul></aside></main>
+<script>
+const $ = id => document.getElementById(id);
+const form = $('application');
+const stages = [...document.querySelectorAll('.stage')];
+const progress = [...document.querySelectorAll('.steps span')];
+const windowFormats = ['Podcast','Written coverage','Photography','Video','Livestream','Radio or TV','Social media','Other'];
+const access = [
+ 'League announcements and media releases',
+ 'Interviews with players, coaches, or league staff',
+ 'Game-day or event credentials',
+ 'On-site filming or livestreaming',
+ 'Permission to use NAL footage, photos, or logos',
+ 'Another type of access'
+];
+$('formats').insertAdjacentHTML('beforeend',windowFormats.map(value=>'<label class="choice"><input type="checkbox" name="format" value="'+value+'">'+value+'</label>').join(''));
+$('options').innerHTML=access.map((name,i)=>'<label class="choice"><input type="checkbox" name="access" value="'+i+'">'+name+'</label>').join('');
+$('options').addEventListener('change',()=>{
+ const selected=[...form.querySelectorAll('[name=access]:checked')].map(field=>access[Number(field.value)]);
+ $('access-summary').textContent=selected.length?selected.join(', '):'Select access types';
+});
+for(const [source,target,value] of [['assignment','assign-detail','On assignment'],['relationship','relation-detail','Yes']]){
+ $(source).addEventListener('change',()=>{const visible=$(source).value===value;$(target).hidden=!visible;$(target).querySelector('input,textarea').disabled=!visible;});
+}
+let step=0;
+const applicationReference='NAL-'+crypto.randomUUID();
+let eventReference='NAL-'+crypto.randomUUID();
+function showStep(index){
+ step=index;
+ stages.forEach((stage,i)=>{stage.hidden=i!==step;stage.disabled=i!==step;});
+ progress.forEach((label,i)=>{if(i===step)label.setAttribute('aria-current','step');else label.removeAttribute('aria-current');});
+ $('back').hidden=step===0;
+ $('next').textContent=step===stages.length-1?'Submit application':'Continue';
+ $('error').hidden=true;
+}
+function showStatus(visible){
+ $('apply').hidden=visible;
+ $('status').hidden=!visible;
+ $('toggle').textContent=visible?'Application':'Check status';
+}
+function renderStatus(title,rows){
+ $('results').replaceChildren();
+ const heading=document.createElement('h3');
+ heading.className='result';
+ heading.textContent=title;
+ $('results').append(heading);
+ for(const [request,status,note] of rows){
+  const card=document.createElement('div');card.className='result';
+  const label=document.createElement('h3');label.textContent=request;
+  const badge=document.createElement('span');badge.className='badge';badge.textContent=status;
+  const message=document.createElement('p');message.className='muted';message.textContent=note;
+  card.append(label,badge,message);$('results').append(card);
+ }
+}
+async function api(action,data={}) {
+ const response=await fetch('/api/nal-media/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const result=await response.json();
+ if(!response.ok) throw new Error(result.error);
+ return result;
+}
+function formValues(node) {
+ // Earlier steps are disabled for per-step validation.
+ const disabled=stages.filter(stage=>stage.disabled);
+ disabled.forEach(stage=>stage.disabled=false);
+ try{return Object.fromEntries(new FormData(node));}
+ finally{disabled.forEach(stage=>stage.disabled=true);}
+}
+const formatIds=[5,1,6,7,7,3,2,8];
+form.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const missing=(step===0&&!form.querySelector('[name=format]:checked'))||(step===2&&!form.querySelector('[name=access]:checked'));
+ if(missing){$('error').textContent='Select at least one option to continue.';$('error').hidden=false;return;}
+ if(step<stages.length-1){showStep(step+1);stages[step].querySelector('summary,input,textarea,select').focus();return;}
+ $('next').disabled=true;
+ $('back').disabled=true;
+ $('error').hidden=true;
+ try{
+  const values=formValues(form);
+  const formats=[...form.querySelectorAll('[name=format]:checked')].map(field=>formatIds[windowFormats.indexOf(field.value)]);
+  const selected=[...form.querySelectorAll('[name=access]:checked')].map(field=>Number(field.value)+1);
+  const {id}=await api('apply',{...values,id:applicationReference,formats,access:selected,agreed:true});
+  $('sign-in-email').elements.email.value=values.email;
+  $('reference').textContent=id;
+  form.hidden=true;document.querySelector('.steps').hidden=true;$('receipt').hidden=false;$('receipt').focus();
+ }catch(error){$('error').textContent=error.message;$('error').hidden=false;}
+ finally{$('next').disabled=false;$('back').disabled=false;}
+});
+$('back').onclick=()=>showStep(step-1);
+$('toggle').onclick=()=>{const visible=$('status').hidden;showStatus(visible);if(visible&&!linkToken)loadStatus();};
+$('view-receipt').onclick=()=>{showStatus(true);loadStatus();};
+const eventForm=$('event-form');
+async function loadStatus(){
+ try{
+  const {applications,events}=await api('status');
+  $('sign-in-email').hidden=true;
+  $('sign-out').hidden=false;
+  $('status-note').textContent='';
+  renderStatus('Media applications',applications.map(a=>[a.name+' · '+a.id,a.status,[a.access,a.expires?'Expires '+a.expires:'',a.message].filter(Boolean).join(' · ')]));
+  const eligible=applications.filter(a=>a.mayRequest);
+  eventForm.elements.application.replaceChildren(...eligible.map(a=>new Option(a.name,a.id)));
+  $('event-area').hidden=!eligible.length;
+  $('event-requests').replaceChildren(...events.map(event=>{
+   const card=document.createElement('p');
+   card.className='result';
+   card.textContent=[event.name,event.date,event.status,event.access,event.message].filter(Boolean).join(' · ');
+   return card;
+  }));
+ }catch(error){
+  $('sign-in-email').hidden=false;
+  if(error.message!=='Sign in to view your application.')$('status-note').textContent=error.message;
+ }
+}
+$('sign-out').onclick=async()=>{
+ try{
+  await api('sign-out');
+  $('sign-out').hidden=true;
+  $('sign-in-email').hidden=false;
+  $('event-area').hidden=true;
+  $('event-form').hidden=true;
+  $('results').replaceChildren();
+  $('event-requests').replaceChildren();
+  $('status-note').textContent='Signed out.';
+ }catch(error){$('status-note').textContent=error.message;}
+};
+$('sign-in-email').onsubmit=async event=>{
+ event.preventDefault();
+ const node=event.currentTarget;
+ node.querySelector('button').disabled=true;
+ try{
+  await api('email',{email:node.elements.email.value});
+  $('status-note').textContent='If we have an application for that email, a sign-in link will arrive shortly.';
+ }catch(error){$('status-note').textContent=error.message;}
+ finally{node.querySelector('button').disabled=false;}
+};
+let linkToken=new URLSearchParams(location.hash.slice(1)).get('sign-in');
+if(linkToken){
+ history.replaceState(null,'',location.pathname);
+ showStatus(true);
+ $('sign-in-email').hidden=true;
+ $('confirm-link').hidden=false;
+}
+$('confirm-link').onclick=async()=>{
+ $('confirm-link').disabled=true;
+ try{
+  await api('sign-in',{token:linkToken});
+  linkToken=null;$('confirm-link').hidden=true;await loadStatus();
+ }catch(error){
+  linkToken=null;$('confirm-link').hidden=true;$('sign-in-email').hidden=false;$('status-note').textContent=error.message;
+ }finally{$('confirm-link').disabled=false;}
+};
+$('request-event').onclick=()=>{
+ eventForm.hidden=!eventForm.hidden;
+ if(!eventForm.hidden)eventForm.elements.event.focus();
+};
+eventForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=eventForm.querySelector('button');
+ button.disabled=true;
+ try{
+  const values=Object.fromEntries(new FormData(eventForm));
+  await api('event',{...values,id:eventReference,access:eventForm.elements.namedItem('event-access').selectedIndex+1});
+  eventReference='NAL-'+crypto.randomUUID();
+  eventForm.reset();eventForm.hidden=true;
+  await loadStatus();
+  $('status-note').textContent='Event request submitted.';
+ }catch(error){$('status-note').textContent=error.message;}
+ finally{button.disabled=false;}
+});
+showStep(0);
+</script></html>

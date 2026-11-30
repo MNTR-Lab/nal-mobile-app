@@ -1,3 +1,5 @@
 /admin/transactions https://admin.nal-network.com/#transactions 302
 /admin https://admin.nal-network.com/ 302
+/media /media/index.html 200
+/media/ /media/index.html 200
 /* /index.html 200
