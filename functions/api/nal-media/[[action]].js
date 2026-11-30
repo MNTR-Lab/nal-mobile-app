@@ -56,6 +56,8 @@ async function create(env, board, name, values) {
 }
 async function sendLink(password, recipient, token) {
   const socket = connect({hostname:'smtp.ionos.com',port:465},{secureTransport:'on'});
+  socket.closed.catch(()=>{});
+  socket.opened.catch(()=>{});
   const reader = socket.readable.getReader(), writer = socket.writable.getWriter();
   const decoder = new TextDecoder();
   let pending = '';
@@ -83,6 +85,7 @@ async function sendLink(password, recipient, token) {
   }
   const base64 = value=>btoa(String.fromCharCode(...encoder.encode(value)));
   try {
+    await socket.opened;
     await reply('220');
     await command('EHLO nal-network.com','250');
     await command('AUTH LOGIN','334');
