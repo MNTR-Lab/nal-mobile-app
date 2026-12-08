@@ -1,7 +1,15 @@
 {
-  "updatedAt": "2026-12-07T12:29:34.394732+00:00",
+  "updatedAt": "2026-12-08T02:32:13.060211+00:00",
   "source": "https://www.thenationalarenaleague.com/",
   "articles": [
+    {
+      "title": "Fan Choice Friday Returns After First-Ever Tie",
+      "url": "https://www.thenationalarenaleague.com/news/fan-choice-friday-returns-after-first-ever-tie",
+      "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-b1d4d5a2-eed0-461d-96ef-2a8d721fccd6/1796662042-1223.png",
+      "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
+      "date": "2026-12-07T16:46:00+00:00",
+      "category": "NAL NEWS"
+    },
     {
       "title": "Fan Choice Friday Ends in a Tie, Setting Up a Doubleheader on the NAL Network",
       "url": "https://www.thenationalarenaleague.com/news/fan-choice-friday-ends-in-a-tie-setting-up-a-doubl",
@@ -24,14 +32,6 @@
       "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-10d174a8-00b4-466f-880d-adccc7eaf82e/1796057943-1223.png",
       "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
       "date": "2026-11-30T14:08:00+00:00",
-      "category": "NAL NEWS"
-    },
-    {
-      "title": "DALLAS BULLS VS. PUEBLO PUNISHERS CLAIMS FAN CHOICE FRIDAY VICTORY IN MOST DECISIVE VOTE TO DATE",
-      "url": "https://www.thenationalarenaleague.com/news/dallas-bulls-vs-pueblo-punishers-claims-fan-choice",
-      "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-ee6ba961-e20e-4a96-b4a5-a0039abac58a/1795186141-1223.png",
-      "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
-      "date": "2026-11-20T14:00:00+00:00",
       "category": "NAL NEWS"
     }
   ]
