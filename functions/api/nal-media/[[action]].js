@@ -184,15 +184,16 @@ export async function onRequest({request,env,params}) {
       const key=typeof body.key==='string'?body.key.trim().toLowerCase():'';
       const standardKey=/^[a-f0-9]{64}$/.test(key);
       // Temporary, app-scoped login code for the Commissioner's demonstration only.
-      const demoId='NAL-6872302e-1ed2-4906-ac8a-12c62c253eff';
-      const demoKey=!standardKey&&email==='brandon@thenationalarenaleague.com'&&/^[a-z0-9]{7,16}$/.test(key);
+      const frontOfficeDemo=email==='frontoffice@thenationalarenaleague.com';
+      const demoId=frontOfficeDemo?'NAL-07f35e12-4b33-4191-a480-4647da3042f3':'NAL-6872302e-1ed2-4906-ac8a-12c62c253eff';
+      const demoKey=!standardKey&&(frontOfficeDemo||email==='brandon@thenationalarenaleague.com')&&/^[a-z0-9]{7,16}$/.test(key);
       if(!standardKey&&!demoKey) throw new Error('invalid');
       if(!await allow(db,await digest('key:'+email),10,600)) return json({error:'Try again in a few minutes.'},429);
       if(demoKey&&!await allow(db,await digest('demo-key:'+email),5,3600)) return json({error:'Too many attempts. Try again in an hour.'},429);
-      const record=await db.prepare('SELECT application_id,email FROM application_keys WHERE hash=? AND email=?').bind(await digest(key),email).first();
+      const record=await db.prepare('SELECT application_id,email FROM application_keys WHERE hash=? AND email=?').bind(await digest(demoKey&&frontOfficeDemo?'demo-key:'+email+':'+key:key),email).first();
       if(!record || (demoKey&&record.application_id!==demoId)) return json({error:'Check your email and private access key.'},401);
       const account=(await ownApplications(env,email)).find(item=>item.fields[applicationId]===record.application_id);
-      if(!account || (demoKey&&(!mayRequest(account)||today()>'2026-12-22'))) return json({error:'Check your email and private access key.'},401);
+      if(!account || (demoKey&&((frontOfficeDemo?account.fields.color_mm9k4npd!=='Declined':!mayRequest(account))||today()>'2026-12-22'))) return json({error:'Check your email and private access key.'},401);
       const token=randomToken();
       await db.prepare('INSERT INTO sessions(hash,email,expires,application_id) VALUES(?,?,unixepoch()+3600,?)').bind(await digest(token),email,record.application_id).run();
       return json({ok:true},200,{'Set-Cookie':cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600'});
