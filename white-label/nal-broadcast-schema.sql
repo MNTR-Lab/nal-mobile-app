@@ -16,3 +16,7 @@ INSERT OR IGNORE INTO wl_tv_channels (network_id,id,name,sort_order,enabled,kind
 INSERT OR IGNORE INTO wl_tv_channels (network_id,id,name,sort_order,enabled,kind,artwork) VALUES ('nal','southwest-kansas-storm','Southwest Kansas Storm',10,0,'scheduled','https://cdn.shopify.com/s/files/1/0719/1966/5231/files/SW_Kansas_Storm_658fdc5b-8fa0-48e2-88c0-8b745931aaf6.png?v=1789958792');
 INSERT OR IGNORE INTO wl_tv_channels (network_id,id,name,sort_order,enabled,kind,artwork) VALUES ('nal','wheeling-miners','Wheeling Miners',11,0,'scheduled','https://cdn.shopify.com/s/files/1/0719/1966/5231/files/Wheeling_Miners_7036a9ed-e23b-47b4-81f1-9b7369301037.png?v=1789958792');
 INSERT OR IGNORE INTO wl_tv_channels (network_id,id,name,sort_order,enabled,kind,artwork) VALUES ('nal','originals','NAL Originals',0,1,'lightcast','https://st1-fs.cdn01.net/live_events/0000390/0390032/thumbs/0390032_1280w.jpg?v1');
+
+-- Scheduler PIN attempt limits and temporary unlock sessions (staff auth still required).
+CREATE TABLE IF NOT EXISTS wl_tv_pin_attempts(user_id TEXT PRIMARY KEY,window_start INTEGER NOT NULL,attempts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS wl_tv_pin_sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,expires_at INTEGER NOT NULL);
