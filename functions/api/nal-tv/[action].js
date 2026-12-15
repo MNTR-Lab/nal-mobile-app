@@ -7,3 +7,10 @@ export async function onRequestGet({request,params}){
  try{const r=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});return new Response(r.body,{status:r.status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}
  catch{return Response.json({error:'Programming feed unavailable'},{status:502,headers:{'Cache-Control':'no-store'}})}
 }
+export async function onRequestPost({request,params}){
+ if(params.action!=='activity')return new Response('Not found',{status:404});
+ const origin=request.headers.get('Origin'),src=new URL(request.url);
+ if(origin!==src.origin||!['https://nal-network.com','https://www.nal-network.com'].includes(origin))return new Response('Forbidden',{status:403});
+ const body=await request.text();if(body.length>2048)return new Response('Too large',{status:413});
+ try{const r=await fetch('https://nal-network-broadcast.bikard.workers.dev/api/activity',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body,signal:AbortSignal.timeout(5000)});return new Response(r.status===204?null:r.body,{status:r.status,headers:{'Cache-Control':'no-store'}})}catch{return new Response('Unavailable',{status:502})}
+}
