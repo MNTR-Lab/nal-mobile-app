@@ -2,4 +2,6 @@
 /admin https://admin.nal-network.com/ 302
 /media /media/index.html 200
 /media/ /media/index.html 200
+/tv /tv/index.html 200
+/tv/ /tv/index.html 200
 /* /index.html 200
