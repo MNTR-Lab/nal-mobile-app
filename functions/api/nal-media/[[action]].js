@@ -103,7 +103,7 @@ async function sendLink(password, recipient, token) {
   }
 }
 const fields = [applicationId,'color_mm9k4npd','dropdown_mm9ktfdg','long_text_mm9k5fwj','date_mm9kq5qz','email_mm9kz2vb'];
-const eventFields = [requestId,'text_mm9kzp7b','color_mm9kmcea','date_mm9krwfm','long_text_mm9kg79h','long_text_mm9kt7p0','email_mm9kt39x'];
+const eventFields = [requestId,'text_mm9kzp7b','color_mm9kmcea','date_mm9krwfm','long_text_mm9kg79h','long_text_mm9kt7p0','email_mm9kt39x','dropdown_mm9ktd2k'];
 const cookie = '__Host-nal-media';
 const today = ()=>new Date().toISOString().slice(0,10);
 
@@ -209,20 +209,30 @@ export async function onRequest({request,env,params}) {
     const rows=(await ownApplications(env,session.email)).filter(item=>!session.application_id || item.fields[applicationId]===session.application_id);
     if (action==='status') {
       const events=(await find(env,requests,'email_mm9kt39x',session.email,eventFields)).filter(item=>item.fields.email_mm9kt39x?.trim().toLowerCase()===session.email && (!session.application_id || item.fields.text_mm9kzp7b===session.application_id));
-      return json({applications:rows.map(({name,fields:f})=>({name,id:f[applicationId],status:f.color_mm9k4npd,access:f.dropdown_mm9ktfdg,message:f.long_text_mm9k5fwj,expires:f.date_mm9kq5qz,mayRequest:mayRequest({fields:f})})),events:events.map(({name,fields:f})=>({name,id:f[requestId],application:f.text_mm9kzp7b,status:f.color_mm9kmcea,date:f.date_mm9krwfm,message:f.long_text_mm9kg79h,access:f.long_text_mm9kt7p0}))});
+      return json({applications:rows.map(({name,fields:f})=>({name,id:f[applicationId],status:f.color_mm9k4npd,access:f.dropdown_mm9ktfdg,message:f.long_text_mm9k5fwj,expires:f.date_mm9kq5qz,mayRequest:mayRequest({fields:f})})),events:events.map(({name,fields:f})=>({name,id:f[requestId],application:f.text_mm9kzp7b,status:f.color_mm9kmcea,date:f.date_mm9krwfm,message:f.long_text_mm9kg79h,access:f.long_text_mm9kt7p0,type:f.dropdown_mm9ktd2k}))});
     }
-    if (action==='event') {
+    if (action==='event' || action==='request') {
       const app=rows.find(item=>item.fields[applicationId]===body.application && mayRequest(item));
       if (!app) return json({error:'Active media approval is required.'},403);
-      const id=reference(body.id), date=requireValue(body.date,10);
-      if (!/^\d{4}-\d\d-\d\d$/.test(date) || date<today()) throw new Error('invalid');
-      const access=numberList([body.access],4);
+      const legacy=action==='event';
+      const access=numberList([body.access],legacy?4:6);
+      const eventBased=legacy || [1,2,3].includes(access[0]);
+      const id=reference(body.id);
+      const date=eventBased?requireValue(body.date,10):(body.date?requireValue(body.date,10):'');
+      if (date && (!/^\d{4}-\d\d-\d\d$/.test(date) || date<today() || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date)) throw new Error('invalid');
       const name=requireValue(body.event,180);
-      const crew=requireValue(body.crew);
+      const crew=eventBased?requireValue(body.crew):(body.crew?requireValue(body.crew):'');
+      const details=legacy?'':requireValue(body.details);
+      const host=body.host?requireValue(body.host,300):'';
       if (!await allow(db,await digest('event:'+session.email),10,3600)) return json({error:'Try again later.'},429);
       const existing=(await find(env,requests,requestId,id,[requestId,'email_mm9kt39x','text_mm9kzp7b']))[0];
       if (existing && (existing.fields.email_mm9kt39x?.toLowerCase()!==session.email || existing.fields.text_mm9kzp7b!==body.application)) throw new Error('invalid');
-      if (!existing) await create(env,requests,name,{[requestId]:id,text_mm9kzp7b:body.application,text_mm9kpxta:app.name,date_mm9krwfm:{date},date_mm9k2v95:{date:today()},color_mm9kmcea:{label:'Submitted'},dropdown_mm9ktd2k:{ids:access},email_mm9kt39x:{email:session.email,text:session.email},long_text_mm9kcfez:{text:crew}});
+      const values={[requestId]:id,text_mm9kzp7b:body.application,text_mm9kpxta:app.name,date_mm9k2v95:{date:today()},color_mm9kmcea:{label:'Submitted'},dropdown_mm9ktd2k:{ids:access},email_mm9kt39x:{email:session.email,text:session.email}};
+      if(date) values.date_mm9krwfm={date};
+      if(crew) values.long_text_mm9kcfez={text:crew};
+      if(details) values.long_text_mma28r20={text:details};
+      if(host) values.text_mm9kxss7=host;
+      if (!existing) await create(env,requests,name,values);
       return json({id});
     }
     return json({error:'Page not found.'},404);

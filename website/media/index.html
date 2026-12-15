@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NAL Media Access</title>
 <style>
 :root{color-scheme:dark;--accent:#b7d4f4;--muted:#b9c4d3;--line:#394655}*{box-sizing:border-box}body{margin:0;background:#11161d;color:#f7f7f9;font:16px/1.5 system-ui,sans-serif}header{border-bottom:1px solid var(--line);background:#11161d}.bar,main{max-width:1120px;margin:auto;padding:0 24px}.bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.25;letter-spacing:.12em;font-weight:800;min-width:0}.mark{display:block;width:96px;height:auto;flex:0 0 auto}.brand-name{min-width:0}@media(max-width:480px){.brand{gap:8px;font-size:11px;letter-spacing:.07em}.mark{width:66px}.bar{gap:10px}.bar button{white-space:nowrap;font-size:13px;padding:8px 10px}}.hero{background:linear-gradient(110deg,#18212d 30%,#2b4160);border-bottom:1px solid var(--line);padding:55px 0 48px}h1{font-size:clamp(47px,9vw,94px);font-weight:950;line-height:.94;letter-spacing:-.07em;margin:0 0 16px;text-transform:uppercase}p{margin:0 0 16px;color:var(--muted)}.hero p{max-width:580px;color:#dce6f4;margin:0}.layout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(225px,1fr);gap:24px;padding-block:32px 65px}section,aside{background:#1a222d;border:1px solid var(--line);border-radius:12px;padding:24px;min-width:0}aside{align-self:start}h2,h3{line-height:1.2;margin:0 0 10px}h3{font-size:18px}.eyebrow{color:#b7d4f4;font-size:13px;letter-spacing:.14em;font-weight:800;margin-bottom:13px}.muted{color:var(--muted);font-size:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:650}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #536277;border-radius:6px;background:#111820;color:inherit;font:inherit}textarea{min-height:82px;resize:vertical}button{background:var(--accent);border:1px solid transparent;border-radius:6px;color:#101824;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}button:hover{background:#d4e5fa}.secondary:hover{background:#273448}.secondary{background:transparent;border-color:#596a80;color:inherit}.actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}.choice{display:flex;gap:10px;align-items:baseline;padding:8px 0}.choice input{accent-color:var(--accent)}fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:8px;font-weight:750}.detail,.result{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px}.detail label{margin-bottom:9px}.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}.steps span{border-bottom:2px solid #4c5a6e;padding:5px 8px;font-size:14px;color:var(--muted)}.steps [aria-current]{border-color:var(--accent);color:white}.badge{display:inline-block;color:#d9e9fc;font-size:13px;padding:3px 8px;border:1px solid #557294;border-radius:20px}a{color:#c9e0fb}li{margin-bottom:7px}:focus-visible{outline:2px solid #cadff9;outline-offset:3px}[hidden]{display:none!important}@media(max-width:700px){.layout,.fields{grid-template-columns:1fr}.bar,main{padding-inline:16px}section,aside{padding:18px}.hero{padding:38px 0}}
-details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #596a80;border-radius:6px;background:#111820}.choices{padding:8px 12px;border:1px solid var(--line);border-radius:6px;margin-top:6px}.event-form{margin-top:16px}.event-form label{margin-bottom:12px}
+details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #596a80;border-radius:6px;background:#111820}.choices{padding:8px 12px;border:1px solid var(--line);border-radius:6px;margin-top:6px}.event-form{margin-top:16px}.event-form label{margin-bottom:12px}.request-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 22px}.request-type{background:#111820;text-align:left;color:#f7f7f9;border:1px solid #536277;padding:14px;min-width:0}.request-type:hover,.request-type[aria-pressed=true]{background:#27394d;border-color:var(--accent)}.request-type strong,.request-type span{display:block}.request-type span{font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}.request-type strong{font-size:15px}.request-history-item h3{font-size:16px}.request-history-item p{margin:6px 0 0}#request-history{margin-top:24px}#event-area{margin-top:24px}@media(max-width:450px){.request-grid{grid-template-columns:1fr}}
 </style>
 <header><div class="bar"><div class="brand"><img class="mark" src="/media/nal-logo.png" alt="" width="420" height="132"><span class="brand-name">NATIONAL ARENA LEAGUE</span></div><button type="button" class="secondary" id="toggle">Check status</button></div></header>
 <div class="hero"><main><div class="eyebrow">NATIONAL ARENA LEAGUE COMMUNICATIONS</div><h1>Media Access</h1><p>Apply for interviews, game-day credentials, filming permission, and other access to the National Arena League.</p></main></div>
@@ -22,26 +22,37 @@ details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #
 <label class="wide" id="assign-detail" hidden>Who commissioned the coverage? Include an assigning contact.<input name="assign_contact" disabled required></label>
 <label class="wide" id="relation-detail" hidden>Briefly describe the relationship.<textarea name="relation_detail" disabled required></textarea></label>
 </div></fieldset>
-<fieldset class="stage" hidden disabled><legend>What access are you requesting?</legend><p>Select the types of access you want. Once approved, you can return to request specific games or events.</p><details id="access-menu"><summary id="access-summary">Select access types</summary><div class="choices" id="options"></div></details></fieldset>
+<fieldset class="stage" hidden disabled><legend>What access are you requesting?</legend><p>Select the types of access you want. Once approved, you can sign in to request interviews, credentials, photography, filming, content usage and other media access.</p><details id="access-menu"><summary id="access-summary">Select access types</summary><div class="choices" id="options"></div></details></fieldset>
 <fieldset class="stage" hidden disabled><legend>Applicant acknowledgment</legend>
 <label class="choice"><input type="checkbox" required>I confirm that the information I’ve provided is accurate and that I am authorized to apply on behalf of the outlet or assignment listed.</label>
 <label class="choice"><input type="checkbox" required>I understand that the NAL may verify my outlet, review publicly available examples of my work, and contact an assigning editor or producer I list.</label>
 <label class="choice"><input type="checkbox" required>I agree to follow the applicable NAL, team, venue, and event rules. I understand that approval applies to the access listed in my decision.</label></fieldset>
 <p id="error" role="alert" class="eyebrow" hidden></p>
 <div class="actions"><button class="secondary" type="button" id="back" hidden>Back</button><button id="next">Continue</button></div></form>
-<div id="receipt" hidden tabindex="-1"><h2>Application submitted</h2><p id="reference"></p><p>Save your reference number and private access key. Use the key with your application email to check decisions or request event access, even if email sign-in is unavailable.</p><div class="detail"><label>Private access key (keep confidential)<input id="private-key" readonly spellcheck="false" autocomplete="off" aria-describedby="key-note"></label><p class="muted" id="key-note">This key is displayed only after submission. Save it in a secure place and do not share it.</p><button type="button" class="secondary" id="copy-key">Copy private access key</button><p id="copy-note" role="status" class="muted"></p></div><button id="view-receipt">Check application status</button></div></div>
-<div id="status" hidden><h2>Check application status</h2><p>Use your private access key or request a secure email sign-in link.</p>
+<div id="receipt" hidden tabindex="-1"><h2>Application submitted</h2><p id="reference"></p><p>Save your reference number and private access key. Use the key with your application email to check decisions or submit media requests, even if email sign-in is unavailable.</p><div class="detail"><label>Private access key (keep confidential)<input id="private-key" readonly spellcheck="false" autocomplete="off" aria-describedby="key-note"></label><p class="muted" id="key-note">This key is displayed only after submission. Save it in a secure place and do not share it.</p><button type="button" class="secondary" id="copy-key">Copy private access key</button><p id="copy-note" role="status" class="muted"></p></div><button id="view-receipt">Check application status</button></div></div>
+<div id="status" hidden><h2 id="status-title">Media Portal Sign In</h2><p id="status-intro">Use your private access key or request a secure email sign-in link.</p>
 <form id="sign-in-email"><label>Application email<input name="email" type="email" required></label><div class="actions"><button>Send sign-in link</button></div></form>
 <form id="sign-in-key" class="detail"><h3>Sign in with private access key</h3><label>Application email<input name="email" type="email" required autocomplete="email"></label><label>Private access key<input name="key" type="password" required spellcheck="false" autocomplete="off" minlength="64" maxlength="64"></label><div class="actions"><button>Sign in</button></div></form><button id="confirm-link" hidden>Confirm sign-in</button> <button id="sign-out" class="secondary" hidden>Sign out</button><p id="status-note" role="status"></p><div id="results" aria-live="polite"></div>
-<div id="event-area" hidden><button type="button" id="request-event">Request event access</button>
-<form id="event-form" class="detail event-form" hidden><h3>Request access to an event</h3><p class="muted"><strong>League approval is required for all media access.</strong> The home team has final say on certain event-specific media opportunities, subject to availability.</p>
-<label>Approved outlet<select name="application" required></select></label><label>Game or event<input name="event" required></label>
-<label>Event date<input name="date" type="date" required></label>
-<label>Access requested<select name="event-access"><option>Press seating or media availability</option><option>Photography</option><option>Filming or livestreaming</option><option>Other event access</option></select></label>
-<label>Names and roles of attendees<textarea name="crew" required></textarea></label>
-<button>Submit event request</button></form>
-</div><div id="event-requests" aria-live="polite"></div></div>
-</section><aside><div class="eyebrow">MEDIA CREDENTIALS</div><h3>What to expect</h3><ul class="muted"><li>Share your outlet information and examples of your work.</li><li>Choose the access you need and return after approval to request specific events.</li><li>Return here to see decisions and next steps.</li></ul></aside></main>
+<div id="event-area" hidden>
+<h2>New media request</h2><p class="muted">Choose the access you need. Each request will be reviewed separately.</p>
+<div class="request-grid" aria-label="Media request types">
+<button type="button" class="request-type" data-type="5"><strong>Interview Request</strong><span>Players, coaches or league staff</span></button>
+<button type="button" class="request-type" data-type="1"><strong>Game-Day Credentials</strong><span>Press access for a game or event</span></button>
+<button type="button" class="request-type" data-type="2"><strong>Photography Access</strong><span>On-site photography permission</span></button>
+<button type="button" class="request-type" data-type="3"><strong>Filming or Livestreaming</strong><span>Video or live coverage permission</span></button>
+<button type="button" class="request-type" data-type="6"><strong>NAL Content and Logo Usage</strong><span>Footage, photos, logos and materials</span></button>
+<button type="button" class="request-type" data-type="4"><strong>Other Media Request</strong><span>Anything not listed above</span></button>
+</div>
+<form id="event-form" class="detail event-form" hidden><h3 id="request-title">New media request</h3><p class="muted"><strong>League approval is required for all media access.</strong> Event-specific opportunities are subject to availability and home-team approval where applicable.</p>
+<input type="hidden" name="access"><label>Approved outlet<select name="application" required></select></label>
+<label><span id="request-subject-label">Request subject</span><input name="event" required maxlength="180"></label>
+<label><span id="request-host-label">Team or venue (optional)</span><input name="host" maxlength="300"></label>
+<label><span id="request-date-label">Preferred date (optional)</span><input name="date" type="date"></label>
+<label><span id="request-crew-label">Names and roles (optional)</span><textarea name="crew" maxlength="4000"></textarea></label>
+<label><span id="request-details-label">Request details</span><textarea name="details" required maxlength="4000"></textarea></label>
+<div class="actions"><button type="button" class="secondary" id="cancel-request">Cancel</button><button type="submit">Submit request</button></div></form>
+</div><div id="request-history" hidden><h2>My requests</h2><div id="event-requests" aria-live="polite"></div></div></div>
+</section><aside><div class="eyebrow">MEDIA CREDENTIALS</div><h3>What to expect</h3><ul class="muted"><li>Share your outlet information and examples of your work.</li><li>Choose the access you need and return after approval to request interviews, events, photography, filming and other access.</li><li>Return here to see decisions and next steps.</li></ul></aside></main>
 <script>
 const $ = id => document.getElementById(id);
 const form = $('application');
@@ -140,28 +151,72 @@ $('copy-key').onclick=async()=>{
  catch{$('private-key').select();$('copy-note').textContent='Select and copy your private access key.';}
 };
 const eventForm=$('event-form');
+const requestTypes={
+  1:{title:'Game-Day Credentials',subject:'Game or event',host:'Home team or venue (optional)',date:'Event date',crew:'Names and roles of attendees',details:'Coverage plan and access needed',event:true},
+  2:{title:'Photography Access',subject:'Game or event',host:'Team or venue (optional)',date:'Event date',crew:'Names and roles of photographers',details:'Photography plan, intended publication and access needed',event:true},
+  3:{title:'Filming or Livestreaming',subject:'Game or event',host:'Team or venue (optional)',date:'Event date',crew:'Names and roles of crew',details:'Filming plan, distribution platform and intended use',event:true},
+  4:{title:'Other Media Request',subject:'Brief request title',host:'Team, person or department (optional)',date:'Preferred date (optional)',crew:'Names and roles (optional)',details:'Describe the access you are requesting',event:false},
+  5:{title:'Interview Request',subject:'Who would you like to interview?',host:'Team or league department (optional)',date:'Preferred interview date (optional)',crew:'Interviewer name and role (optional)',details:'Interview topic, format, expected duration, platform and availability',event:false},
+  6:{title:'NAL Content and Logo Usage',subject:'Content, footage, photos or logo requested',host:'Team or department (optional)',date:'Intended publication date (optional)',crew:'Names and roles (optional)',details:'Describe the intended use, publication platform and duration',event:false}
+};
+function closeRequest(){
+ eventForm.reset();eventForm.hidden=true;
+ document.querySelectorAll('.request-type').forEach(btn=>btn.setAttribute('aria-pressed','false'));
+}
+document.querySelectorAll('.request-type').forEach(btn=>{
+ btn.setAttribute('aria-pressed','false');
+ btn.onclick=()=>{
+   closeRequest();
+   const type=Number(btn.dataset.type), config=requestTypes[type];
+   btn.setAttribute('aria-pressed','true');
+   eventForm.elements.access.value=type;
+   $('request-title').textContent=config.title;
+   $('request-subject-label').textContent=config.subject;
+   $('request-host-label').textContent=config.host;
+   $('request-date-label').textContent=config.date;
+   $('request-crew-label').textContent=config.crew;
+   $('request-details-label').textContent=config.details;
+   eventForm.elements.date.required=config.event;
+   eventForm.elements.crew.required=config.event;
+   eventForm.elements.date.min=new Date().toISOString().slice(0,10);
+   eventReference='NAL-'+crypto.randomUUID();
+   eventForm.hidden=false;
+   eventForm.elements.event.focus();
+ };
+});
+$('cancel-request').onclick=closeRequest;
 async function loadStatus(){
  try{
   const {applications,events}=await api('status');
   $('sign-in-email').hidden=true;
   $('sign-in-key').hidden=true;
   $('sign-out').hidden=false;
+  $('status-title').textContent='My Media Portal';
+  $('status-intro').hidden=true;
   $('status-note').textContent='';
   renderStatus('Media applications',applications.map(a=>[a.name+' · '+a.id,a.status,[a.access,a.expires?'Expires '+a.expires:'',a.message].filter(Boolean).join(' · ')]));
   const eligible=applications.filter(a=>a.mayRequest);
   eventForm.elements.application.replaceChildren(...eligible.map(a=>new Option(a.name,a.id)));
   $('event-area').hidden=!eligible.length;
+  $('request-history').hidden=false;
   $('event-requests').replaceChildren(...events.map(event=>{
-   const card=document.createElement('p');
-   card.className='result';
-   card.textContent=[event.name,event.date,event.status,event.access,event.message].filter(Boolean).join(' · ');
-   return card;
+   const card=document.createElement('div');card.className='result request-history-item';
+   const title=document.createElement('h3');title.textContent=event.name;
+   const badge=document.createElement('span');badge.className='badge';badge.textContent=event.status;
+   const type=document.createElement('p');type.className='muted';type.textContent=[event.type,event.date].filter(Boolean).join(' · ');
+   const note=document.createElement('p');note.textContent=[event.access,event.message].filter(Boolean).join(' · ');
+   card.append(title,badge,type,note);return card;
   }));
+  if(!events.length){const msg=document.createElement('p');msg.className='muted';msg.textContent='No media requests submitted yet.';$('event-requests').append(msg);}
  }catch(error){
   $('sign-in-email').hidden=false;
   $('sign-in-key').hidden=false;
   $('sign-out').hidden=true;
   $('event-area').hidden=true;
+  $('request-history').hidden=true;
+  $('status-title').textContent='Media Portal Sign In';
+  $('status-intro').hidden=false;
+  closeRequest();
   $('results').replaceChildren();
   $('event-requests').replaceChildren();
   if(error.message!=='Sign in to view your application.')$('status-note').textContent=error.message;
@@ -174,7 +229,10 @@ $('sign-out').onclick=async()=>{
   $('sign-in-email').hidden=false;
   $('sign-in-key').hidden=false;
   $('event-area').hidden=true;
-  $('event-form').hidden=true;
+  closeRequest();
+  $('request-history').hidden=true;
+  $('status-title').textContent='Media Portal Sign In';
+  $('status-intro').hidden=false;
   $('results').replaceChildren();
   $('event-requests').replaceChildren();
   $('status-note').textContent='Signed out.';
@@ -218,21 +276,16 @@ $('confirm-link').onclick=async()=>{
   linkToken=null;$('confirm-link').hidden=true;$('sign-in-email').hidden=false;$('sign-in-key').hidden=false;$('status-note').textContent=error.message;
  }finally{$('confirm-link').disabled=false;}
 };
-$('request-event').onclick=()=>{
- eventForm.hidden=!eventForm.hidden;
- if(!eventForm.hidden)eventForm.elements.event.focus();
-};
 eventForm.addEventListener('submit',async event=>{
  event.preventDefault();
- const button=eventForm.querySelector('button');
+ const button=eventForm.querySelector('button[type=submit]');
  button.disabled=true;
  try{
   const values=Object.fromEntries(new FormData(eventForm));
-  await api('event',{...values,id:eventReference,access:eventForm.elements.namedItem('event-access').selectedIndex+1});
-  eventReference='NAL-'+crypto.randomUUID();
-  eventForm.reset();eventForm.hidden=true;
+  await api('request',{...values,id:eventReference,access:Number(values.access)});
+  closeRequest();
   await loadStatus();
-  $('status-note').textContent='Event request submitted.';
+  $('status-note').textContent='Media request submitted.';
  }catch(error){$('status-note').textContent=error.message;}
  finally{button.disabled=false;}
 });
