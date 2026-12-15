@@ -3,6 +3,7 @@
 :root{color-scheme:dark;--accent:#b7d4f4;--muted:#b9c4d3;--line:#394655}*{box-sizing:border-box}body{margin:0;background:#11161d;color:#f7f7f9;font:16px/1.5 system-ui,sans-serif}header{border-bottom:1px solid var(--line);background:#11161d}.bar,main{max-width:1120px;margin:auto;padding:0 24px}.bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.25;letter-spacing:.12em;font-weight:800;min-width:0}.mark{display:block;width:96px;height:auto;flex:0 0 auto}.brand-name{min-width:0}@media(max-width:480px){.brand{gap:8px;font-size:11px;letter-spacing:.07em}.mark{width:66px}.bar{gap:10px}.bar button{white-space:nowrap;font-size:13px;padding:8px 10px}}.hero{background:linear-gradient(110deg,#18212d 30%,#2b4160);border-bottom:1px solid var(--line);padding:55px 0 48px}h1{font-size:clamp(47px,9vw,94px);font-weight:950;line-height:.94;letter-spacing:-.07em;margin:0 0 16px;text-transform:uppercase}p{margin:0 0 16px;color:var(--muted)}.hero p{max-width:580px;color:#dce6f4;margin:0}.layout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(225px,1fr);gap:24px;padding-block:32px 65px}section,aside{background:#1a222d;border:1px solid var(--line);border-radius:12px;padding:24px;min-width:0}aside{align-self:start}h2,h3{line-height:1.2;margin:0 0 10px}h3{font-size:18px}.eyebrow{color:#b7d4f4;font-size:13px;letter-spacing:.14em;font-weight:800;margin-bottom:13px}.muted{color:var(--muted);font-size:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.wide{grid-column:1/-1}label{display:block;font-size:14px;font-weight:650}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #536277;border-radius:6px;background:#111820;color:inherit;font:inherit}textarea{min-height:82px;resize:vertical}button{background:var(--accent);border:1px solid transparent;border-radius:6px;color:#101824;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}button:hover{background:#d4e5fa}.secondary:hover{background:#273448}.secondary{background:transparent;border-color:#596a80;color:inherit}.actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}.choice{display:flex;gap:10px;align-items:baseline;padding:8px 0}.choice input{accent-color:var(--accent)}fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:8px;font-weight:750}.detail,.result{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:8px}.detail label{margin-bottom:9px}.steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}.steps span{border-bottom:2px solid #4c5a6e;padding:5px 8px;font-size:14px;color:var(--muted)}.steps [aria-current]{border-color:var(--accent);color:white}.badge{display:inline-block;color:#d9e9fc;font-size:13px;padding:3px 8px;border:1px solid #557294;border-radius:20px}a{color:#c9e0fb}li{margin-bottom:7px}:focus-visible{outline:2px solid #cadff9;outline-offset:3px}[hidden]{display:none!important}@media(max-width:700px){.layout,.fields{grid-template-columns:1fr}.bar,main{padding-inline:16px}section,aside{padding:18px}.hero{padding:38px 0}}
 details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #596a80;border-radius:6px;background:#111820}.choices{padding:8px 12px;border:1px solid var(--line);border-radius:6px;margin-top:6px}.event-form{margin-top:16px}.event-form label{margin-bottom:12px}.request-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 22px}.request-type{background:#111820;text-align:left;color:#f7f7f9;border:1px solid #536277;padding:14px;min-width:0}.request-type:hover,.request-type[aria-pressed=true]{background:#27394d;border-color:var(--accent)}.request-type strong,.request-type span{display:block}.request-type span{font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}.request-type strong{font-size:15px}.request-history-item h3{font-size:16px}.request-history-item p{margin:6px 0 0}#request-history{margin-top:24px}#event-area{margin-top:24px}@media(max-width:450px){.request-grid{grid-template-columns:1fr}}
 .approval-notice{padding:14px 16px;margin:0 0 20px;border:1px solid #607daa;border-left:4px solid var(--accent);border-radius:8px;background:#24354a;color:#eff6ff}.approval-notice strong{display:block;font-size:15px;margin-bottom:5px}.approval-notice p{margin:0;color:#dce6f4;font-size:14px;line-height:1.5}
+.organization-picker .choices{max-height:300px;overflow-y:auto}.organization-picker .choices button{background:transparent;color:var(--accent);padding:6px 0;font:inherit;font-weight:700;text-decoration:underline}.organization-picker .choice{margin:0;padding:7px 0}.organization-picker summary{overflow-wrap:anywhere}
 </style>
 <header><div class="bar"><div class="brand"><img class="mark" src="/media/nal-logo.png" alt="" width="420" height="132"><span class="brand-name">NATIONAL ARENA LEAGUE</span></div><button type="button" class="secondary" id="toggle">Check status</button></div></header>
 <div class="hero"><main><div class="eyebrow">NATIONAL ARENA LEAGUE COMMUNICATIONS</div><h1>Media Access</h1><p>Apply for interviews, game-day credentials, filming permission, and other access to the National Arena League.</p></main></div>
@@ -18,7 +19,7 @@ details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #
 <fieldset class="stage" hidden disabled><legend>Your work and planned coverage</legend><div class="fields">
 <label class="wide">Work sample or pilot link<input type="url" name="sample" placeholder="https://"></label><label>Second example (optional)<input type="url" name="sample2"></label><label>Third example (optional)<input type="url" name="sample3"></label>
 <label class="wide">What NAL coverage are you planning?<textarea name="coverage" placeholder="Describe what you’ll produce and where it will appear. If you’re launching, describe your coverage proposal." required></textarea></label>
-<label class="wide">Which teams are you interested in covering?<input name="teams" placeholder="Teams or league-wide coverage" required></label>
+<fieldset class="wide"><legend>Which organizations are you interested in covering? (required)</legend><details id="application-orgs" class="organization-picker"><summary>Select one or more organizations</summary><div class="choices" data-org-choices></div></details><p class="muted" style="margin:6px 0 0">Choose each team or NAL Front Office you wish to cover. Select all for league-wide coverage.</p></fieldset>
 <label>How are you applying?<select name="assignment" id="assignment"><option>On behalf of an outlet</option><option>Independently</option><option>On assignment</option></select></label>
 <label>Relevant NAL team, player, or sponsor relationship?<select name="relationship" id="relationship"><option>No</option><option>Yes</option></select></label>
 <label class="wide" id="assign-detail" hidden>Who commissioned the coverage? Include an assigning contact.<input name="assign_contact" disabled required></label>
@@ -50,7 +51,7 @@ details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #
 <div class="approval-notice"><strong>Approval &amp; advance notice</strong><p>Please allow up to 5 days for approval. All media requests must be submitted more than 5 days in advance of the intended interview, game, event, coverage or access date.</p></div>
 <input type="hidden" name="access"><label>Approved outlet<select name="application" required></select></label>
 <label><span id="request-subject-label">Request subject</span><input name="event" required maxlength="180"></label>
-<label><span id="request-host-label">Team or venue (optional)</span><input name="host" maxlength="300"></label>
+<fieldset><legend id="request-host-label">Teams or NAL Front Office (required)</legend><details id="request-orgs" class="organization-picker"><summary>Select one or more organizations</summary><div class="choices" data-org-choices></div></details><p id="request-org-error" role="alert" class="eyebrow" hidden>Select at least one organization.</p></fieldset>
 <label><span id="request-date-label">Preferred date (optional)</span><input name="date" type="date"></label>
 <label><span id="request-crew-label">Names and roles (optional)</span><textarea name="crew" maxlength="4000"></textarea></label>
 <label><span id="request-details-label">Request details</span><textarea name="details" required maxlength="4000"></textarea></label>
@@ -62,6 +63,19 @@ const $ = id => document.getElementById(id);
 const form = $('application');
 const stages = [...document.querySelectorAll('.stage')];
 const progress = [...document.querySelectorAll('.steps span')];
+const organizations=["NAL Front Office","Amarillo Warbirds","Colorado Spartans","Dallas Apex","Louisiana Rouxgaroux","Omaha Beef","Pueblo Punishers","Salina Liberty","Sioux City Bandits","Southwest Kansas Storm","Wheeling Miners"];
+function setupOrganizationPicker(id,name){
+ const picker=$(id),list=picker.querySelector('[data-org-choices]'),summary=picker.querySelector('summary');
+ const toggle=document.createElement('button');toggle.type='button';toggle.textContent='Select all organizations';list.append(toggle);
+ for(const org of organizations){const label=document.createElement('label');label.className='choice';const box=document.createElement('input');box.type='checkbox';box.name=name;box.value=org;label.append(box,document.createTextNode(org));list.append(label);}
+ const boxes=[...list.querySelectorAll('input')];
+ function selected(){return boxes.filter(x=>x.checked).map(x=>x.value);}
+ function sync(){const checked=selected();summary.textContent=checked.length===0?'Select one or more organizations':checked.length<=2?checked.join(', '):checked.length+' organizations selected';toggle.textContent=checked.length===boxes.length?'Clear all':'Select all organizations';if(id==='request-orgs'&&checked.length)$('request-org-error').hidden=true;}
+ list.addEventListener('change',sync);
+ toggle.onclick=()=>{const all=selected().length===boxes.length;boxes.forEach(box=>box.checked=!all);sync();};
+ return {selected,sync,picker};
+}
+const applicationOrganizations=setupOrganizationPicker('application-orgs','teamChoice'),requestOrganizations=setupOrganizationPicker('request-orgs','hostChoice');
 const windowFormats = ['Podcast','Written coverage','Photography','Video','Livestream','Radio or TV','Social media','Other'];
 const access = [
  'League announcements and media releases',
@@ -129,13 +143,14 @@ const formatIds=[5,1,6,7,7,3,2,8];
 form.addEventListener('submit',async event=>{
  event.preventDefault();
  const missing=(step===0&&!form.querySelector('[name=format]:checked'))||(step===2&&!form.querySelector('[name=access]:checked'));
+ if(step===1&&!applicationOrganizations.selected().length){$('error').textContent='Select at least one NAL organization to continue.';$('error').hidden=false;applicationOrganizations.picker.open=true;applicationOrganizations.picker.querySelector('summary').focus();return;}
  if(missing){$('error').textContent='Select at least one option to continue.';$('error').hidden=false;return;}
  if(step<stages.length-1){showStep(step+1);stages[step].querySelector('summary,input,textarea,select').focus();return;}
  $('next').disabled=true;
  $('back').disabled=true;
  $('error').hidden=true;
  try{
-  const values=formValues(form);
+  const values=formValues(form);values.teams=applicationOrganizations.selected().join(', ');delete values.teamChoice;
   const formats=[...form.querySelectorAll('[name=format]:checked')].map(field=>formatIds[windowFormats.indexOf(field.value)]);
   const selected=[...form.querySelectorAll('[name=access]:checked')].map(field=>Number(field.value)+1);
   const {id}=await api('apply',{...values,id:applicationReference,key:applicationKey,formats,access:selected,agreed:true});
@@ -164,7 +179,7 @@ const requestTypes={
   6:{title:'NAL Content and Logo Usage',subject:'Content, footage, photos or logo requested',host:'Team or department (optional)',date:'Intended publication date (optional)',crew:'Names and roles (optional)',details:'Describe the intended use, publication platform and duration',event:false}
 };
 function closeRequest(){
- eventForm.reset();eventForm.hidden=true;
+ eventForm.reset();requestOrganizations.sync();requestOrganizations.picker.open=false;$('request-org-error').hidden=true;eventForm.hidden=true;
  document.querySelectorAll('.request-type').forEach(btn=>btn.setAttribute('aria-pressed','false'));
 }
 document.querySelectorAll('.request-type').forEach(btn=>{
@@ -176,7 +191,7 @@ document.querySelectorAll('.request-type').forEach(btn=>{
    eventForm.elements.access.value=type;
    $('request-title').textContent=config.title;
    $('request-subject-label').textContent=config.subject;
-   $('request-host-label').textContent=config.host;
+   $('request-host-label').textContent='Teams or NAL Front Office (required)';
    $('request-date-label').textContent=config.date;
    $('request-crew-label').textContent=config.crew;
    $('request-details-label').textContent=config.details;
@@ -285,7 +300,7 @@ eventForm.addEventListener('submit',async event=>{
  const button=eventForm.querySelector('button[type=submit]');
  button.disabled=true;
  try{
-  const values=Object.fromEntries(new FormData(eventForm));
+  const values=Object.fromEntries(new FormData(eventForm));const organizations=requestOrganizations.selected();if(!organizations.length){$('request-org-error').hidden=false;requestOrganizations.picker.open=true;requestOrganizations.picker.querySelector('summary').focus();return;}values.host=organizations.join(', ');delete values.hostChoice;
   await api('request',{...values,id:eventReference,access:Number(values.access)});
   closeRequest();
   await loadStatus();
