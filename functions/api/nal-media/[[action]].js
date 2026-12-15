@@ -120,12 +120,12 @@ function reference(value) {
 async function getSession(request,db) {
   const token = request.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-nal-media=([a-f0-9]{64})(?:;|$)/)?.[1];
   if (!token) return null;
-  return db.prepare('SELECT hash,email FROM sessions WHERE hash=? AND expires>unixepoch()').bind(await digest(token)).first();
+  return db.prepare('SELECT hash,email,application_id FROM sessions WHERE hash=? AND expires>unixepoch()').bind(await digest(token)).first();
 }
 export async function onRequest({request,env,params}) {
   const action = Array.isArray(params.action) ? params.action.join('/') : params.action;
   if (request.method !== 'POST' || !allowedOrigins.has(request.headers.get('Origin')) || request.headers.get('Origin') !== new URL(request.url).origin) return json({error:'Request not allowed.'},405);
-  if (!env.NAL_MEDIA_DB || !env.NAL_MEDIA_SMTP_PASSWORD || !env.NAL_MEDIA_MONDAY_TOKEN) return json({error:'Media Access is temporarily unavailable.'},503);
+  if (!env.NAL_MEDIA_DB || !env.NAL_MEDIA_MONDAY_TOKEN) return json({error:'Media Access is temporarily unavailable.'},503);
   const db = env.NAL_MEDIA_DB;
   try {
     const raw = await request.text();
@@ -138,6 +138,8 @@ export async function onRequest({request,env,params}) {
     if (action==='apply') {
       const email=emailAddress(body.email);
       const id=reference(body.id);
+      const key=body.key;
+      if(key!==undefined && !/^[a-f0-9]{64}$/.test(key)) throw new Error('invalid');
       const website=new URL(requireValue(body.profile,1000));
       if (!['http:','https:'].includes(website.protocol) || body.agreed!==true) throw new Error('invalid');
       const values={
@@ -156,10 +158,31 @@ export async function onRequest({request,env,params}) {
       if (!await allow(db,await digest('apply:'+email),5,3600)) return json({error:'Try again later.'},429);
       const existing=(await find(env,applications,applicationId,id,[applicationId,'email_mm9kz2vb']))[0];
       if (existing && existing.fields.email_mm9kz2vb?.toLowerCase()!==email) throw new Error('invalid');
+      if (key!==undefined) {
+        const hash=await digest(key);
+        if(!existing) await db.prepare('INSERT OR IGNORE INTO application_keys(application_id,hash,email) VALUES(?,?,?)').bind(id,hash,email).run();
+        const reserved=await db.prepare('SELECT hash,email FROM application_keys WHERE application_id=?').bind(id).first();
+        if(!reserved || reserved.hash!==hash || reserved.email!==email) throw new Error('invalid');
+      } else {
+        // Do not let a legacy client bypass an existing access-key reservation.
+        const reserved=await db.prepare('SELECT application_id FROM application_keys WHERE application_id=?').bind(id).first();
+        if(reserved) throw new Error('invalid');
+      }
       if (!existing) await create(env,applications,outlet,values);
       return json({id});
     }
+    if (action==='key-sign-in') {
+      const email=emailAddress(body.email);
+      if(!/^[a-f0-9]{64}$/.test(body.key??'')) throw new Error('invalid');
+      if(!await allow(db,await digest('key:'+email),10,600)) return json({error:'Try again in a few minutes.'},429);
+      const record=await db.prepare('SELECT application_id,email FROM application_keys WHERE hash=? AND email=?').bind(await digest(body.key),email).first();
+      if(!record || !(await ownApplications(env,email)).some(item=>item.fields[applicationId]===record.application_id)) return json({error:'Check your email and private access key.'},401);
+      const token=randomToken();
+      await db.prepare('INSERT INTO sessions(hash,email,expires,application_id) VALUES(?,?,unixepoch()+3600,?)').bind(await digest(token),email,record.application_id).run();
+      return json({ok:true},200,{'Set-Cookie':cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600'});
+    }
     if (action==='email') {
+      if(!env.NAL_MEDIA_SMTP_PASSWORD) return json({error:'Email sign-in is currently unavailable. Use your private access key.'},503);
       const email=emailAddress(body.email);
       if (await allow(db,await digest('email:'+email),3,1800) && (await ownApplications(env,email)).length) {
         const token=randomToken(), hash=await digest(token);
@@ -183,9 +206,9 @@ export async function onRequest({request,env,params}) {
       return json({ok:true},200,{'Set-Cookie':cookie+'=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'});
     }
     if (!session) return json({error:'Sign in to view your application.'},401);
-    const rows=await ownApplications(env,session.email);
+    const rows=(await ownApplications(env,session.email)).filter(item=>!session.application_id || item.fields[applicationId]===session.application_id);
     if (action==='status') {
-      const events=(await find(env,requests,'email_mm9kt39x',session.email,eventFields)).filter(item=>item.fields.email_mm9kt39x?.trim().toLowerCase()===session.email);
+      const events=(await find(env,requests,'email_mm9kt39x',session.email,eventFields)).filter(item=>item.fields.email_mm9kt39x?.trim().toLowerCase()===session.email && (!session.application_id || item.fields.text_mm9kzp7b===session.application_id));
       return json({applications:rows.map(({name,fields:f})=>({name,id:f[applicationId],status:f.color_mm9k4npd,access:f.dropdown_mm9ktfdg,message:f.long_text_mm9k5fwj,expires:f.date_mm9kq5qz,mayRequest:mayRequest({fields:f})})),events:events.map(({name,fields:f})=>({name,id:f[requestId],application:f.text_mm9kzp7b,status:f.color_mm9kmcea,date:f.date_mm9krwfm,message:f.long_text_mm9kg79h,access:f.long_text_mm9kt7p0}))});
     }
     if (action==='event') {
@@ -197,8 +220,8 @@ export async function onRequest({request,env,params}) {
       const name=requireValue(body.event,180);
       const crew=requireValue(body.crew);
       if (!await allow(db,await digest('event:'+session.email),10,3600)) return json({error:'Try again later.'},429);
-      const existing=(await find(env,requests,requestId,id,[requestId,'email_mm9kt39x']))[0];
-      if (existing && existing.fields.email_mm9kt39x?.toLowerCase()!==session.email) throw new Error('invalid');
+      const existing=(await find(env,requests,requestId,id,[requestId,'email_mm9kt39x','text_mm9kzp7b']))[0];
+      if (existing && (existing.fields.email_mm9kt39x?.toLowerCase()!==session.email || existing.fields.text_mm9kzp7b!==body.application)) throw new Error('invalid');
       if (!existing) await create(env,requests,name,{[requestId]:id,text_mm9kzp7b:body.application,text_mm9kpxta:app.name,date_mm9krwfm:{date},date_mm9k2v95:{date:today()},color_mm9kmcea:{label:'Submitted'},dropdown_mm9ktd2k:{ids:access},email_mm9kt39x:{email:session.email,text:session.email},long_text_mm9kcfez:{text:crew}});
       return json({id});
     }

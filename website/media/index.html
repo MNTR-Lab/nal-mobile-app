@@ -29,10 +29,10 @@ details{position:relative}summary{cursor:pointer;padding:11px;border:1px solid #
 <label class="choice"><input type="checkbox" required>I agree to follow the applicable NAL, team, venue, and event rules. I understand that approval applies to the access listed in my decision.</label></fieldset>
 <p id="error" role="alert" class="eyebrow" hidden></p>
 <div class="actions"><button class="secondary" type="button" id="back" hidden>Back</button><button id="next">Continue</button></div></form>
-<div id="receipt" hidden tabindex="-1"><h2>Application submitted</h2><p id="reference"></p><p>Save your reference number. Use your application email to check for updates.</p><button id="view-receipt">Check application status</button></div></div>
-<div id="status" hidden><h2>Check application status</h2><p>Enter the email you applied with to receive a secure sign-in link.</p>
+<div id="receipt" hidden tabindex="-1"><h2>Application submitted</h2><p id="reference"></p><p>Save your reference number and private access key. Use the key with your application email to check decisions or request event access, even if email sign-in is unavailable.</p><div class="detail"><label>Private access key (keep confidential)<input id="private-key" readonly spellcheck="false" autocomplete="off" aria-describedby="key-note"></label><p class="muted" id="key-note">This key is displayed only after submission. Save it in a secure place and do not share it.</p><button type="button" class="secondary" id="copy-key">Copy private access key</button><p id="copy-note" role="status" class="muted"></p></div><button id="view-receipt">Check application status</button></div></div>
+<div id="status" hidden><h2>Check application status</h2><p>Use your private access key or request a secure email sign-in link.</p>
 <form id="sign-in-email"><label>Application email<input name="email" type="email" required></label><div class="actions"><button>Send sign-in link</button></div></form>
-<button id="confirm-link" hidden>Confirm sign-in</button> <button id="sign-out" class="secondary" hidden>Sign out</button><p id="status-note" role="status"></p><div id="results" aria-live="polite"></div>
+<form id="sign-in-key" class="detail"><h3>Sign in with private access key</h3><label>Application email<input name="email" type="email" required autocomplete="email"></label><label>Private access key<input name="key" type="password" required spellcheck="false" autocomplete="off" minlength="64" maxlength="64"></label><div class="actions"><button>Sign in</button></div></form><button id="confirm-link" hidden>Confirm sign-in</button> <button id="sign-out" class="secondary" hidden>Sign out</button><p id="status-note" role="status"></p><div id="results" aria-live="polite"></div>
 <div id="event-area" hidden><button type="button" id="request-event">Request event access</button>
 <form id="event-form" class="detail event-form" hidden><h3>Request access to an event</h3><p class="muted"><strong>League approval is required for all media access.</strong> The home team has final say on certain event-specific media opportunities, subject to availability.</p>
 <label>Approved outlet<select name="application" required></select></label><label>Game or event<input name="event" required></label>
@@ -67,6 +67,7 @@ for(const [source,target,value] of [['assignment','assign-detail','On assignment
 }
 let step=0;
 const applicationReference='NAL-'+crypto.randomUUID();
+const applicationKey=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
 let eventReference='NAL-'+crypto.randomUUID();
 function showStep(index){
  step=index;
@@ -97,7 +98,8 @@ function renderStatus(title,rows){
 }
 async function api(action,data={}) {
  const response=await fetch('/api/nal-media/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
- const result=await response.json();
+ let result;
+ try{result=await response.json();}catch{throw new Error(action==='email'?'Email sign-in is temporarily unavailable. Use your private access key instead.':'The service is temporarily unavailable. Please try again.');}
  if(!response.ok) throw new Error(result.error);
  return result;
 }
@@ -121,8 +123,10 @@ form.addEventListener('submit',async event=>{
   const values=formValues(form);
   const formats=[...form.querySelectorAll('[name=format]:checked')].map(field=>formatIds[windowFormats.indexOf(field.value)]);
   const selected=[...form.querySelectorAll('[name=access]:checked')].map(field=>Number(field.value)+1);
-  const {id}=await api('apply',{...values,id:applicationReference,formats,access:selected,agreed:true});
+  const {id}=await api('apply',{...values,id:applicationReference,key:applicationKey,formats,access:selected,agreed:true});
   $('sign-in-email').elements.email.value=values.email;
+  $('sign-in-key').elements.email.value=values.email;
+  $('private-key').value=applicationKey;
   $('reference').textContent=id;
   form.hidden=true;document.querySelector('.steps').hidden=true;$('receipt').hidden=false;$('receipt').focus();
  }catch(error){$('error').textContent=error.message;$('error').hidden=false;}
@@ -131,11 +135,16 @@ form.addEventListener('submit',async event=>{
 $('back').onclick=()=>showStep(step-1);
 $('toggle').onclick=()=>{const visible=$('status').hidden;showStatus(visible);if(visible&&!linkToken)loadStatus();};
 $('view-receipt').onclick=()=>{showStatus(true);loadStatus();};
+$('copy-key').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('private-key').value);$('copy-note').textContent='Private access key copied.';}
+ catch{$('private-key').select();$('copy-note').textContent='Select and copy your private access key.';}
+};
 const eventForm=$('event-form');
 async function loadStatus(){
  try{
   const {applications,events}=await api('status');
   $('sign-in-email').hidden=true;
+  $('sign-in-key').hidden=true;
   $('sign-out').hidden=false;
   $('status-note').textContent='';
   renderStatus('Media applications',applications.map(a=>[a.name+' · '+a.id,a.status,[a.access,a.expires?'Expires '+a.expires:'',a.message].filter(Boolean).join(' · ')]));
@@ -150,6 +159,11 @@ async function loadStatus(){
   }));
  }catch(error){
   $('sign-in-email').hidden=false;
+  $('sign-in-key').hidden=false;
+  $('sign-out').hidden=true;
+  $('event-area').hidden=true;
+  $('results').replaceChildren();
+  $('event-requests').replaceChildren();
   if(error.message!=='Sign in to view your application.')$('status-note').textContent=error.message;
  }
 }
@@ -158,6 +172,7 @@ $('sign-out').onclick=async()=>{
   await api('sign-out');
   $('sign-out').hidden=true;
   $('sign-in-email').hidden=false;
+  $('sign-in-key').hidden=false;
   $('event-area').hidden=true;
   $('event-form').hidden=true;
   $('results').replaceChildren();
@@ -175,11 +190,23 @@ $('sign-in-email').onsubmit=async event=>{
  }catch(error){$('status-note').textContent=error.message;}
  finally{node.querySelector('button').disabled=false;}
 };
+$('sign-in-key').onsubmit=async event=>{
+ event.preventDefault();
+ const node=event.currentTarget,button=node.querySelector('button');
+ button.disabled=true;
+ try{
+  await api('key-sign-in',{email:node.elements.email.value,key:node.elements.key.value.trim().toLowerCase()});
+  node.elements.key.value='';
+  await loadStatus();
+ }catch(error){$('status-note').textContent=error.message;}
+ finally{button.disabled=false;}
+};
 let linkToken=new URLSearchParams(location.hash.slice(1)).get('sign-in');
 if(linkToken){
  history.replaceState(null,'',location.pathname);
  showStatus(true);
  $('sign-in-email').hidden=true;
+ $('sign-in-key').hidden=true;
  $('confirm-link').hidden=false;
 }
 $('confirm-link').onclick=async()=>{
@@ -188,7 +215,7 @@ $('confirm-link').onclick=async()=>{
   await api('sign-in',{token:linkToken});
   linkToken=null;$('confirm-link').hidden=true;await loadStatus();
  }catch(error){
-  linkToken=null;$('confirm-link').hidden=true;$('sign-in-email').hidden=false;$('status-note').textContent=error.message;
+  linkToken=null;$('confirm-link').hidden=true;$('sign-in-email').hidden=false;$('sign-in-key').hidden=false;$('status-note').textContent=error.message;
  }finally{$('confirm-link').disabled=false;}
 };
 $('request-event').onclick=()=>{
