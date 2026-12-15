@@ -5,19 +5,35 @@ const csp="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsd
 const json=(d,s=200)=>Response.json(d,{status:s,headers});const error=(message,s=400)=>json({error:message},s);
 
 // Read the public Lightcast player configuration without executing any upstream code.
+let lightcastCache=null;
 async function lightcastSchedule(start,end){
   try{
-    const r=await fetch(liveEmbed,{headers:{"Accept":"text/html","User-Agent":"Mozilla/5.0"},cf:{cacheEverything:true,cacheTtl:60},signal:AbortSignal.timeout(8000)});
-    if(!r.ok)throw Error("Lightcast response "+r.status);
-    const page=await r.text(),match=page.match(/\bvar\s+config\s*=\s*(\{[^\r\n]+\})\s*;?/);
-    if(!match)throw Error("Lightcast configuration missing");
-    const data=JSON.parse(match[1]);if(data.type!=="live"||!Array.isArray(data.playlist))throw Error("Lightcast playlist missing");
-    const programs=data.playlist.flatMap((event,index)=>{
-      const start_at=Number(event.date)*1000,end_at=start_at+Number(event.duration)*1000;
-      if(!Number.isFinite(start_at)||!Number.isFinite(end_at)||end_at<=start_at||end_at<=start||start_at>=end||typeof event.title!=="string")return [];
-      return [{id:"lc-"+start_at+"-"+index,channel_id:"originals",title:event.title.slice(0,200),description:typeof event.description==="string"?event.description.slice(0,4000):"",start_at,end_at}];
-    });
-    return {status:"available",programs};
+    if(!lightcastCache||Date.now()-lightcastCache.fetchedAt>45000){
+      // Lightcast's player uses views as seconds relative to the response time.
+      // The date field is timezone-shifted, so never interpret it directly as UTC.
+      const url=new URL(liveEmbed);url.searchParams.set("ts",String(Math.floor(Date.now()/1000)));
+      const r=await fetch(url.toString(),{headers:{"Accept":"text/html","User-Agent":"Mozilla/5.0","Cache-Control":"no-cache"},cf:{cacheEverything:false,cacheTtl:0},signal:AbortSignal.timeout(8000)});
+      if(!r.ok)throw Error("Lightcast response "+r.status);
+      const responseTime=Date.parse(r.headers.get("Date")||"");
+      if(!Number.isFinite(responseTime)||Math.abs(Date.now()-responseTime)>30000)throw Error("Unreliable Lightcast clock");
+      const page=await r.text(),match=page.match(/\bvar\s+config\s*=\s*(\{[^\r\n]+\})\s*;?/);
+      if(!match)throw Error("Lightcast configuration missing");
+      const data=JSON.parse(match[1]);if(data.type!=="live"||!Array.isArray(data.playlist))throw Error("Lightcast playlist missing");
+      const programs=data.playlist.flatMap((event,index)=>{
+        if(event.views==null||event.views===""||typeof event.title!=="string")return [];
+        const countdown=Number(event.views),raw=Number(event.date)*1000,duration=Number(event.duration)*1000;
+        if(!Number.isFinite(countdown)||!Number.isFinite(duration)||duration<=0)return [];
+        const fromCountdown=responseTime+countdown*1000;
+        // Use the absolute field only to preserve exact seconds after confirming
+        // its per-event whole-hour offset against the actual player countdown.
+        const shifted=raw-Math.round((raw-fromCountdown)/3600000)*3600000;
+        const start_at=Number.isFinite(shifted)&&Math.abs(shifted-fromCountdown)<=10000?shifted:fromCountdown;
+        const end_at=start_at+duration;
+        return [{id:"lc-"+start_at+"-"+index,channel_id:"originals",title:event.title.slice(0,200),description:typeof event.description==="string"?event.description.slice(0,4000):"",start_at,end_at}];
+      });
+      lightcastCache={fetchedAt:Date.now(),programs};
+    }
+    return {status:"available",programs:lightcastCache.programs.filter(p=>p.end_at>start&&p.start_at<end)};
   }catch(e){console.warn("Lightcast schedule unavailable:",e.message);return {status:"unavailable",programs:[]}}
 }
 async function channelRows(db){return (await db.prepare('SELECT id,name,sort_order,enabled,kind,artwork FROM wl_tv_channels WHERE network_id=? ORDER BY sort_order').bind(network).all()).results}
