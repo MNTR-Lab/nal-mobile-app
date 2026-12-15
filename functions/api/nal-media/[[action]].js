@@ -24,6 +24,13 @@ function emailAddress(value) {
   if (!emailPattern.test(email)) throw new Error('invalid');
   return email;
 }
+const organizations=new Set(["NAL Front Office","Amarillo Warbirds","Colorado Spartans","Dallas Apex","Louisiana Rouxgaroux","Omaha Beef","Pueblo Punishers","Salina Liberty","Sioux City Bandits","Southwest Kansas Storm","Wheeling Miners"]);
+function selectedOrganizations(value){
+ if(typeof value!=='string'||value.length>300)return null;
+ const names=value.split(',').map(x=>x.trim());
+ if(!names.length||names.some(x=>!organizations.has(x)))return null;
+ return [...new Set(names)].join(', ');
+}
 function numberList(value, size) {
   if (!Array.isArray(value) || !value.length || value.some(n=>!Number.isInteger(n)||n<1||n>size)) throw new Error('invalid');
   return [...new Set(value)];
@@ -142,13 +149,14 @@ export async function onRequest({request,env,params}) {
       if(key!==undefined && !/^[a-f0-9]{64}$/.test(key)) throw new Error('invalid');
       const website=new URL(requireValue(body.profile,1000));
       if (!['http:','https:'].includes(website.protocol) || body.agreed!==true) throw new Error('invalid');
+      const selectedTeams=selectedOrganizations(body.teams);if(!selectedTeams)return json({error:'Select at least one NAL organization.'},400);
       const values={
         [applicationId]:id,color_mm9k4npd:{label:'Submitted'},date_mm9kdrva:{date:today()},
         text_mm9kf89t:requireValue(body.person,180),email_mm9kz2vb:{email,text:email},
         text_mm9kxs9a:website.href,text_mm9kdhvb:requireValue(body.frequency,120),
         dropdown_mm9ks398:{ids:numberList(body.formats,8)},dropdown_mm9k1cgv:{ids:numberList(body.access,6)},
         long_text_mm9kfvtn:{text:[body.sample,body.sample2,body.sample3].filter(Boolean).map(x=>requireValue(x,1000)).join('\n')},
-        long_text_mm9k5sxk:{text:requireValue(body.coverage)},text_mm9kf3jc:requireValue(body.teams,300),
+        long_text_mm9k5sxk:{text:requireValue(body.coverage)},text_mm9kf3jc:selectedTeams,
         text_mm9ks3nr:[body.assignment,body.assign_contact].filter(Boolean).map(x=>requireValue(x,500)).join(' — '),
         text_mm9krjm4:[body.relationship,body.relation_detail].filter(Boolean).map(x=>requireValue(x,1000)).join(' — '),
         boolean_mm9kzn2y:{checked:'true'}
@@ -231,7 +239,7 @@ export async function onRequest({request,env,params}) {
       const name=requireValue(body.event,180);
       const crew=eventBased?requireValue(body.crew):(body.crew?requireValue(body.crew):'');
       const details=legacy?'':requireValue(body.details);
-      const host=body.host?requireValue(body.host,300):'';
+      const host=selectedOrganizations(body.host);if(!host)return json({error:'Select at least one NAL organization.'},400);
       if (!await allow(db,await digest('event:'+session.email),10,3600)) return json({error:'Try again later.'},429);
       const existing=(await find(env,requests,requestId,id,[requestId,'email_mm9kt39x','text_mm9kzp7b']))[0];
       if (existing && (existing.fields.email_mm9kt39x?.toLowerCase()!==session.email || existing.fields.text_mm9kzp7b!==body.application)) throw new Error('invalid');
