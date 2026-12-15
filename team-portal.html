@@ -42,7 +42,7 @@ select,input{font:inherit}
 .auth-message{font-size:13px;margin-top:12px;color:var(--muted)}
 .auth-message.error{color:var(--danger)}
 .auth-message.success{color:var(--green)}
-</style>
+.nav .directory-link{display:flex;align-items:center;padding:16px 2px;font-weight:700;color:#536070;text-decoration:none;white-space:nowrap;flex-shrink:0}.nav .directory-link:hover,.nav .directory-link:focus-visible{color:#142238;text-decoration:underline}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -50,7 +50,7 @@ select,input{font:inherit}
   <div class="brand"><div class="mark">NAL</div><div><h1>NATIONAL ARENA LEAGUE</h1><small>League Operations Portal</small></div></div>
   <div class="user"><b>LEAGUE OPERATIONS</b><br><span id="connectionStatus">Connecting…</span><br><span id="adminBadge" class="admin-badge">SUPER ADMIN</span></div>
 </header>
-<nav class="nav"><button id="txNav" class="active" onclick="showTransactions()">Transactions</button><button id="rosterNav" onclick="showRoster()">Rosters</button><button id="docsNav" onclick="showDocuments()">Documents</button><button id="accountNav" onclick="openAdminLogin()">Admin Login</button></nav>
+<nav class="nav"><button id="txNav" class="active" onclick="showTransactions()">Transactions</button><button id="rosterNav" onclick="showRoster()">Rosters</button><button id="docsNav" onclick="showDocuments()">Documents</button><button id="accountNav" onclick="openAdminLogin()">Admin Login</button><a class="directory-link" href="https://portal.nal-network.com/media-access" target="_blank" rel="noopener noreferrer">Media Access</a></nav>
 
 <main class="wrap">
 <div id="transactionsView">
