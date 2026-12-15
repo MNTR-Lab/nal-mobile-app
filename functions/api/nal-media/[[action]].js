@@ -4,6 +4,7 @@ const applications = 18442103637;
 const requests = 18442103752;
 const sender = 'media@thenationalarenaleague.com';
 const origin = 'https://nal-network.com';
+const allowedOrigins = new Set([origin, 'https://www.nal-network.com']);
 const emailPattern = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const applicationId = 'text_mm9k9qen';
 const requestId = 'text_mm9km97n';
@@ -123,7 +124,7 @@ async function getSession(request,db) {
 }
 export async function onRequest({request,env,params}) {
   const action = Array.isArray(params.action) ? params.action.join('/') : params.action;
-  if (request.method !== 'POST' || request.headers.get('Origin') !== origin) return json({error:'Request not allowed.'},405);
+  if (request.method !== 'POST' || !allowedOrigins.has(request.headers.get('Origin')) || request.headers.get('Origin') !== new URL(request.url).origin) return json({error:'Request not allowed.'},405);
   if (!env.NAL_MEDIA_DB || !env.NAL_MEDIA_SMTP_PASSWORD || !env.NAL_MEDIA_MONDAY_TOKEN) return json({error:'Media Access is temporarily unavailable.'},503);
   const db = env.NAL_MEDIA_DB;
   try {
