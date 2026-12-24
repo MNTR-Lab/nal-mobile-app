@@ -29,6 +29,9 @@ main.shell{max-width:1600px;padding:12px 22px 18px}
 .guide-track{background:#091b2e;background-image:linear-gradient(90deg,#17344d55 1px,transparent 1px)!important;}
 .review-note{color:#d1e0ed!important;font-size:13px;margin-top:10px}.guide-clock{background:#ff7778}
 @media(max-width:660px){main.shell{padding:8px 8px 12px}.guide-welcome{flex-direction:column;align-items:flex-start;gap:2px;padding:12px}.guide-welcome strong{font-size:16px}.guide-welcome span{font-size:13px}.guide-grid{--rail:92px;--slot-width:154px}.guide-head{align-items:flex-start;flex-wrap:wrap}.guide-controls button,.filters button{font-size:12px;padding:7px 9px}.guide-scroll{max-height:61vh}.channel-label.team-label .guide-logo-mask{width:80px!important;max-width:100%!important}.channel-label img{width:78px!important}.guide-head h2{font-size:19px}}
+
+/* Keep all timeline program states and the clock beneath the pinned channel rail. */
+.guide-grid>.guide-track{isolation:isolate;z-index:0}
 </style>
 <style id="nal-watch-full-player-v3">
 /* A single full-width broadcast stage, with the existing tune action below it. */
