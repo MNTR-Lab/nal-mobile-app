@@ -128,6 +128,33 @@ def event_list(data):
 # BUILD NAL GAME RECORDS
 # ============================================================
 
+# Confirmed 2027 venue-description errata; no event timing or player fields are altered.
+# Guard by event ID, channel owner, and original description so future provider corrections
+# or venue changes are not replaced by stale overrides.
+VENUE_ERRATA = {
+    "388674": ("Salina Liberty", "Tony's Pizza and Events Center\r\nSalina, Liberty", "Tony's Pizza Events Center\r\nSalina, Kansas"),
+    "388679": ("Sioux City Bandits", "Tyson Event Center\r\nSioux City, Iowa", "Tyson Events Center\r\nSioux City, Iowa"),
+    "388675": ("Salina Liberty", "Tony's Pizza and Events Center\r\nSalina, Liberty", "Tony's Pizza Events Center\r\nSalina, Kansas"),
+    "388680": ("Sioux City Bandits", "Tysons Event Center\r\nSioux City, Iowa", "Tyson Events Center\r\nSioux City, Iowa"),
+    "388676": ("Salina Liberty", "Tony's Pizza and Events Center\r\nSalina, Liberty", "Tony's Pizza Events Center\r\nSalina, Kansas"),
+    "388681": ("Sioux City Bandits", "Tony's Pizza and Events Center\r\nSalina, Liberty", "Tyson Events Center\r\nSioux City, Iowa"),
+    "388678": ("Salina Liberty", "Tony's Pizza and Events Center\r\nSalina, Liberty", "Tony's Pizza Events Center\r\nSalina, Kansas"),
+    "388682": ("Sioux City Bandits", "Tysons Event Center\r\nSioux City, Iowa", "Tyson Events Center\r\nSioux City, Iowa"),
+    "388677": ("Salina Liberty", "Tony's Pizza and Events Center\r\nSalina, Liberty", "Tony's Pizza Events Center\r\nSalina, Kansas"),
+    "388683": ("Sioux City Bandits", "Tysons Event Center\r\nSioux City, Iowa", "Tyson Events Center\r\nSioux City, Iowa"),
+}
+
+
+def correct_venue_description(game):
+    correction = VENUE_ERRATA.get(str(game.get("event_id", "")))
+    if correction:
+        team, original, corrected = correction
+        if (game.get("channel_team") == team and
+                str(game.get("description", "")).replace("\r\n", "\n") == original.replace("\r\n", "\n")):
+            game["description"] = corrected
+    return game
+
+
 def normalize_events(
     data,
     team_name,
@@ -241,7 +268,7 @@ def normalize_events(
             "home_team": None,
         }
 
-        games.append(game)
+        games.append(correct_venue_description(game))
 
     return games
 
