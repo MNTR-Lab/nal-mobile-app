@@ -19566,6 +19566,62 @@ function openWatchPage() { showPage('watchPage'); }
 function websiteSetNav(page) {
   document.querySelectorAll('.bottom-nav .nav-button').forEach(b => b.classList.toggle('active', b.dataset.page === page || (page === 'newsPage' && b.dataset.footerAction === 'news')));
 }
+let centralArchiveRequest=0;
+function archiveEpisodeKey(value) {
+  const t=String(value||'').toLowerCase().replace(/sound the sirens?\b/g,'sound the sirens');
+  const show=t.includes('inside the slaughterhouse')?'inside the slaughterhouse':t.includes('sound the sirens')?'sound the sirens':t.includes('around the nal')?'around the nal':'';
+  const n=t.match(/episode\s*[-:#]?\s*(\d+)/);
+  if(show==='around the nal'&&t.includes('halloween'))return show+':5';
+  return show&&n?show+':'+Number(n[1]):t.replace(/[^a-z0-9]/g,'');
+}
+function archiveVideoTag(item){
+ return '<video controls playsinline preload="metadata" aria-label="'+websiteEscape(item.title||'NAL Network video')+'" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#000" src="'+websiteEscape(item.url)+'"'+(item.image?' poster="'+websiteEscape(item.image)+'"':'')+'></video>';
+}
+async function archiveLegacyItems(kind){
+ if(kind==='around'){
+   const r=await fetch(WEBSITE_CONTENT_API+'/shows/around-the-nal');const d=await r.json();
+   if(!r.ok||!d.success||!Array.isArray(d.data))throw Error('Legacy catalog unavailable');
+   return d.data.map(x=>({...x,channel_id:'72122'}));
+ }
+ const r=await fetch(NAL_TEAM_EDITORIAL_API+'/videos?category='+encodeURIComponent('Coaches Shows'),{cache:'no-store'});const d=await r.json();
+ if(!r.ok||!d.ok||!Array.isArray(d.videos))throw Error('Legacy catalog unavailable');
+ return d.videos.map(x=>({...x,editorial:true,image:x.thumbnailUrl||''}));
+}
+async function openCentralShowArchive(kind,host) {
+ const seq=++centralArchiveRequest,around=kind==='around';
+ websiteShowItems=[];
+ host.innerHTML=around?'<div id="websiteShowChannelPlayer" class="website-video-frame"><p class="website-status">Loading latest episode…</p></div><h2 class="website-show-episodes-heading">EPISODES</h2><div id="websiteShowEpisodeList" role="status">Loading episodes…</div>':'<p class="website-status" role="status">Loading episodes…</p>';
+ const list=around?host.querySelector('#websiteShowEpisodeList'):host;
+ const result=await Promise.allSettled([
+   fetch('/api/nal-tv/show-archive?kind='+kind,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.data))throw Error('Catalog unavailable');return d.data;}),
+   archiveLegacyItems(kind)
+ ]);
+ if(seq!==centralArchiveRequest||kind!==websiteShowKind||!list.isConnected||document.getElementById('websiteShowsPage').style.display==='none')return;
+ if(result.every(x=>x.status==='rejected')){
+   list.innerHTML='<div class="website-status">Unable to load episodes right now.<br><button type="button" class="website-action">TRY AGAIN</button></div>';
+   list.querySelector('button').onclick=()=>openWebsiteShow(kind);return;
+ }
+ const primary=result[0].status==='fulfilled'?result[0].value:[], old=result[1].status==='fulfilled'?result[1].value:[];
+ const seen=new Set(),items=[];
+ for(const item of [...primary,...old]){const k=archiveEpisodeKey(item.title);if(!k||seen.has(k))continue;seen.add(k);items.push(item);}
+ const episode=x=>Number(x.episode)||Number(String(x.title||'').match(/episode\s*[-:#]?\s*(\d+)/i)?.[1])||(String(x.title||'').toLowerCase().includes('halloween')?5:0);
+ items.sort((a,b)=>episode(b)-episode(a)||String(b.airDate||b.publishDate||'').localeCompare(String(a.airDate||a.publishDate||'')));
+ websiteShowItems=items;
+ list.removeAttribute('role');
+ if(!items.length){list.textContent='No episodes are currently published.';if(around)host.querySelector('#websiteShowChannelPlayer').replaceChildren();return;}
+ list.innerHTML='<div class="website-episode-grid">'+items.map((item,index)=>'<button type="button" class="website-episode-card" data-archive-index="'+index+'">'+(item.image?'<img src="'+websiteEscape(item.image)+'" alt="" loading="lazy">':'<div class="website-episode-placeholder">NAL NETWORK</div>')+'<strong>'+websiteEscape(item.title||'Episode')+'</strong><span>WATCH EPISODE →</span></button>').join('')+'</div>';
+ function choose(index,scroll){
+   const item=items[index];if(!item)return;
+   if(!around){openWebsiteEpisode(index);return;}
+   const player=host.querySelector('#websiteShowChannelPlayer');
+   if(item.central)player.innerHTML=archiveVideoTag(item);
+   else {const url=websiteVideoEmbed(item,'72122');player.innerHTML=url?'<iframe src="'+websiteEscape(url)+'" title="'+websiteEscape(item.title)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>':'<p>Playback is unavailable for this item.</p>';}
+   list.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+   if(scroll)player.scrollIntoView({block:'center'});
+ }
+ list.querySelectorAll('[data-archive-index]').forEach((button,i)=>button.onclick=()=>choose(i,true));
+ if(around)choose(0,false);
+}
 async function openWebsiteShow(kind) {
   websiteShowKind = kind;
   if (typeof closeLightcastTest === 'function') closeLightcastTest();
@@ -19573,7 +19629,9 @@ async function openWebsiteShow(kind) {
   const title = kind === 'coaches' ? 'COACHES’ SHOWS' : kind === 'gameday' ? 'NAL GAMEDAY' : 'AROUND THE NAL';
   document.getElementById('websiteShowsTitle').textContent = title;
   const host = document.getElementById('websiteShowsContent');
-  if (kind === 'around' || kind === 'gameday') {
+  if(kind==='around'||kind==='coaches')return openCentralShowArchive(kind,host);
+  ++centralArchiveRequest;
+  if (kind === 'gameday') {
     websiteShowItems = [];
     const slug = kind === 'gameday' ? 'nal-gameday' : 'around-the-nal';
     const subId = kind === 'gameday' ? '30905' : '30898';
@@ -19625,7 +19683,9 @@ function openWebsiteEpisode(index) {
   showPage('websiteVideoPage'); websiteSetNav('watchPage');
   document.getElementById('websiteVideoTitle').textContent = item.title || 'NAL Network';
   const youtube = item.editorial ? nalEditorialYouTubeEmbed(item.playbackUrl) : '';
-  document.getElementById('websiteVideoContent').innerHTML = item.editorial
+  document.getElementById('websiteVideoContent').innerHTML = item.central
+    ? '<div class="website-video-frame">'+archiveVideoTag(item)+'</div>'
+    : item.editorial
     ? (youtube ? '<iframe src="'+websiteEscape(youtube)+'" title="'+websiteEscape(item.title || 'Coaches Show')+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
       : '<video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#000" src="'+websiteEscape(NAL_TEAM_EDITORIAL_API+'/stream?id='+encodeURIComponent(item.id))+'"'+(item.thumbnailUrl?' poster="'+websiteEscape(item.thumbnailUrl)+'"':'')+'></video>')
     : websitePlayerMarkup(item, String(item.channel_id || '72124'));
@@ -19677,7 +19737,7 @@ openNALShowChannel = function(slug) {
 };
 document.getElementById('websiteArticleBack').onclick = () => { ++websiteArticleRequest; showPage(websiteArticleReturn); websiteSetNav(websiteArticleReturn === 'teamPage' ? 'teamsPage' : websiteArticleReturn); };
 document.getElementById('websiteShowsBack').onclick = () => { showPage('watchPage'); websiteSetNav('watchPage'); };
-document.getElementById('websiteVideoBack').onclick = () => { document.getElementById('websiteVideoContent').innerHTML = ''; showPage('websiteShowsPage'); websiteSetNav('watchPage'); };
+document.getElementById('websiteVideoBack').onclick = () => { document.getElementById('websiteVideoContent').innerHTML = ''; if(websiteShowKind==='around'||websiteShowKind==='coaches'){openWebsiteShow(websiteShowKind);return;} showPage('websiteShowsPage'); websiteSetNav('watchPage'); };
 // Stop the dedicated episode player when navigating elsewhere.
 new MutationObserver(() => {
   if (document.getElementById('websiteVideoPage').style.display === 'none') document.getElementById('websiteVideoContent').innerHTML = '';
