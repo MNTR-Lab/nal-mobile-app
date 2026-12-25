@@ -8540,6 +8540,9 @@ html { scroll-padding-top:176px; }
 .website-article-body blockquote { padding:16px 24px; margin:20px 0; border-left:4px solid #e31b23; background:#102b49; }
 .website-article-source { font-size:12px; margin-top:32px; color:#aabbd0; }
 .website-episode-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.website-episode-grid.website-coach-show-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+.website-coach-show-grid .website-episode-card img{aspect-ratio:16/9;object-fit:contain;background:#07172b;}
+@media(max-width:540px){.website-episode-grid.website-coach-show-grid{grid-template-columns:1fr;}}
 .website-episode-card { border:1px solid #28445f; border-radius:12px; padding:0; overflow:hidden; background:#102b49; color:#fff; text-align:left; cursor:pointer; }
 .website-episode-card img,.website-episode-placeholder { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#07172b; }
 .website-episode-placeholder { display:grid; place-items:center; font-weight:900; }
@@ -17010,7 +17013,7 @@ function openNALTeamEditorialVideo(key,index){
   setLightcastModalHeading(team.name+' — '+NAL_TEAM_EDITORIAL[key]);
   const src=item.central?item.url:NAL_TEAM_EDITORIAL_API+'/stream?id='+encodeURIComponent(item.id);
   const youtube=item.central?'':nalEditorialYouTubeEmbed(item.playbackUrl);
-  const player=youtube ? `<iframe src="${lightcastEscape(youtube)}" title="${lightcastEscape(item.title||'NAL team video')}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` : `<video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#000" src="${lightcastEscape(src)}" ${item.thumbnailUrl?'poster="'+lightcastEscape(item.thumbnailUrl)+'"':''}></video>`;
+  const player=youtube ? `<iframe src="${lightcastEscape(youtube)}" title="${lightcastEscape(item.title||'NAL team video')}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` : `<video controls playsinline preload="metadata" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#000" src="${lightcastEscape(src)}" ${item.thumbnailUrl?'poster="'+lightcastEscape(item.thumbnailUrl)+'"':''}></video>`;
 
   content.innerHTML=`<div class="lightcast-test-view-head"><button type="button" class="lightcast-test-back" id="nalTeamEditorialBack">‹ BACK</button><div class="lightcast-test-view-title"><h2>NOW PLAYING</h2><p>${lightcastEscape(team.name)}</p></div></div><div class="lightcast-video-wrap">${player}</div><div class="lightcast-video-meta"><h2>${lightcastEscape(item.title||'Video')}</h2>${item.description?'<p>'+lightcastEscape(item.description)+'</p>':''}<p id="nalTeamEditorialPlaybackError" hidden>Unable to play this video right now.</p></div>`;
   content.querySelector('video')?.addEventListener('error',()=>{document.getElementById('nalTeamEditorialPlaybackError')?.removeAttribute('hidden');});
@@ -19571,7 +19574,18 @@ function openWatchPage() { showPage('watchPage'); }
 function websiteSetNav(page) {
   document.querySelectorAll('.bottom-nav .nav-button').forEach(b => b.classList.toggle('active', b.dataset.page === page || (page === 'newsPage' && b.dataset.footerAction === 'news')));
 }
-let centralArchiveRequest=0;
+let centralArchiveRequest=0,websiteCoachShowSlug='';
+function coachShowName(item){
+ const raw=String(item.showName||item.title||'').trim();
+ if(/inside the slaughterhouse/i.test(raw))return 'Inside the Slaughterhouse';
+ if(/sound the sirens?\b/i.test(raw))return 'Sound the Siren';
+ return raw.replace(/\s*[-—:]?\s*\(?episode\s*[-:#]?\s*\d+\)?.*$/i,'').trim();
+}
+function coachShowSlug(name){return name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function coachShowPoster(slug,items){
+ if(['inside-the-slaughterhouse','sound-the-siren'].includes(slug))return '/api/nal-tv/show-archive?kind=coaches&art='+slug;
+ return items.find(x=>x.image)?.image||'';
+}
 function archiveEpisodeKey(value) {
   const t=String(value||'').toLowerCase().replace(/sound the sirens?\b/g,'sound the sirens');
   const show=t.includes('inside the slaughterhouse')?'inside the slaughterhouse':t.includes('sound the sirens')?'sound the sirens':t.includes('around the nal')?'around the nal':'';
@@ -19592,11 +19606,11 @@ async function archiveLegacyItems(kind){
  if(!r.ok||!d.ok||!Array.isArray(d.videos))throw Error('Legacy catalog unavailable');
  return d.videos.map(x=>({...x,editorial:true,image:x.thumbnailUrl||''}));
 }
-async function openCentralShowArchive(kind,host) {
- const seq=++centralArchiveRequest,around=kind==='around';
+async function openCentralShowArchive(kind,host,showSlug='') {
+ const seq=++centralArchiveRequest,around=kind==='around',channel=around||!!showSlug;
  websiteShowItems=[];
- host.innerHTML=around?'<div id="websiteShowChannelPlayer" class="website-video-frame"><p class="website-status">Loading latest episode…</p></div><h2 class="website-show-episodes-heading">EPISODES</h2><div id="websiteShowEpisodeList" role="status">Loading episodes…</div>':'<p class="website-status" role="status">Loading episodes…</p>';
- const list=around?host.querySelector('#websiteShowEpisodeList'):host;
+ host.innerHTML=channel?'<div id="websiteShowChannelPlayer" class="website-video-frame"><p class="website-status">Loading latest episode…</p></div><h2 class="website-show-episodes-heading">EPISODES</h2><div id="websiteShowEpisodeList" role="status">Loading episodes…</div>':'<p class="website-status" role="status">Loading episodes…</p>';
+ const list=channel?host.querySelector('#websiteShowEpisodeList'):host;
  const result=await Promise.allSettled([
    fetch('/api/nal-tv/show-archive?kind='+kind,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.data))throw Error('Catalog unavailable');return d.data;}),
    archiveLegacyItems(kind)
@@ -19604,38 +19618,53 @@ async function openCentralShowArchive(kind,host) {
  if(seq!==centralArchiveRequest||kind!==websiteShowKind||!list.isConnected||document.getElementById('websiteShowsPage').style.display==='none')return;
  if(result.every(x=>x.status==='rejected')){
    list.innerHTML='<div class="website-status">Unable to load episodes right now.<br><button type="button" class="website-action">TRY AGAIN</button></div>';
-   list.querySelector('button').onclick=()=>openWebsiteShow(kind);return;
+   list.querySelector('button').onclick=()=>openWebsiteShow(kind,showSlug);return;
  }
  const primary=result[0].status==='fulfilled'?result[0].value:[], old=result[1].status==='fulfilled'?result[1].value:[];
- const seen=new Set(),items=[];
+ const seen=new Set();let items=[];
  for(const item of [...primary,...old]){const k=archiveEpisodeKey(item.title);if(!k||seen.has(k))continue;seen.add(k);items.push(item);}
  const episode=x=>Number(x.episode)||Number(String(x.title||'').match(/episode\s*[-:#]?\s*(\d+)/i)?.[1])||(String(x.title||'').toLowerCase().includes('halloween')?5:0);
  items.sort((a,b)=>episode(b)-episode(a)||String(b.airDate||b.publishDate||'').localeCompare(String(a.airDate||a.publishDate||'')));
+ if(!around){
+   const groups=new Map();
+   for(const item of items){const name=coachShowName(item),slug=coachShowSlug(name);if(!slug)continue;if(!groups.has(slug))groups.set(slug,{slug,name,items:[]});groups.get(slug).items.push(item);}
+   if(!showSlug){
+     list.removeAttribute('role');
+     if(!groups.size){list.textContent='No coaches’ shows are currently published.';return;}
+     const shows=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name));
+     list.innerHTML='<div class="website-episode-grid website-coach-show-grid">'+shows.map(g=>{const poster=coachShowPoster(g.slug,g.items);return '<button type="button" class="website-episode-card" data-coach-show="'+websiteEscape(g.slug)+'" aria-label="'+websiteEscape(g.name)+'">'+(poster?'<img src="'+websiteEscape(poster)+'" alt="" loading="lazy">':'<div class="website-episode-placeholder">NAL NETWORK</div>')+'<strong>'+websiteEscape(g.name)+'</strong><span>OPEN SHOW CHANNEL →</span></button>';}).join('')+'</div>';
+     list.querySelectorAll('[data-coach-show]').forEach(b=>b.onclick=()=>openWebsiteShow('coaches',b.dataset.coachShow));return;
+   }
+   const group=groups.get(showSlug);items=group?.items||[];
+   if(group)document.getElementById('websiteShowsTitle').textContent=group.name.toUpperCase();
+ }
  websiteShowItems=items;
  list.removeAttribute('role');
- if(!items.length){list.textContent='No episodes are currently published.';if(around)host.querySelector('#websiteShowChannelPlayer').replaceChildren();return;}
+ if(!items.length){list.textContent='No episodes are currently published.';if(channel)host.querySelector('#websiteShowChannelPlayer').replaceChildren();return;}
  list.innerHTML='<div class="website-episode-grid">'+items.map((item,index)=>'<button type="button" class="website-episode-card" data-archive-index="'+index+'">'+(item.image?'<img src="'+websiteEscape(item.image)+'" alt="" loading="lazy">':'<div class="website-episode-placeholder">NAL NETWORK</div>')+'<strong>'+websiteEscape(item.title||'Episode')+'</strong><span>WATCH EPISODE →</span></button>').join('')+'</div>';
  function choose(index,scroll){
    const item=items[index];if(!item)return;
-   if(!around){openWebsiteEpisode(index);return;}
+   if(!channel){openWebsiteEpisode(index);return;}
    const player=host.querySelector('#websiteShowChannelPlayer');
    if(item.central)player.innerHTML=archiveVideoTag(item);
+   else if(item.editorial){const youtube=nalEditorialYouTubeEmbed(item.playbackUrl);player.innerHTML=youtube?'<iframe src="'+websiteEscape(youtube)+'" title="'+websiteEscape(item.title)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>':archiveVideoTag({...item,url:NAL_TEAM_EDITORIAL_API+'/stream?id='+encodeURIComponent(item.id)});}
    else {const url=websiteVideoEmbed(item,'72122');player.innerHTML=url?'<iframe src="'+websiteEscape(url)+'" title="'+websiteEscape(item.title)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>':'<p>Playback is unavailable for this item.</p>';}
    list.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
    if(scroll)player.scrollIntoView({block:'center'});
  }
  list.querySelectorAll('[data-archive-index]').forEach((button,i)=>button.onclick=()=>choose(i,true));
- if(around)choose(0,false);
+ if(channel)choose(0,false);
 }
-async function openWebsiteShow(kind) {
-  if(kind==='coaches'){location.replace('/watch/team-channels');return;}
+async function openWebsiteShow(kind,showSlug='') {
   websiteShowKind = kind;
+  websiteCoachShowSlug=kind==='coaches'?showSlug:'';
+  document.getElementById('websiteShowsBack').textContent=websiteCoachShowSlug?'‹ BACK TO COACHES’ SHOWS':'‹ WATCH THE NAL';
   if (typeof closeLightcastTest === 'function') closeLightcastTest();
   showPage('websiteShowsPage'); websiteSetNav('watchPage');
   const title = kind === 'coaches' ? 'COACHES’ SHOWS' : kind === 'gameday' ? 'NAL GAMEDAY' : 'AROUND THE NAL';
   document.getElementById('websiteShowsTitle').textContent = title;
   const host = document.getElementById('websiteShowsContent');
-  if(kind==='around')return openCentralShowArchive(kind,host);
+  if(kind==='around'||kind==='coaches')return openCentralShowArchive(kind,host,websiteCoachShowSlug);
   ++centralArchiveRequest;
   if (kind === 'gameday') {
     websiteShowItems = [];
@@ -19742,8 +19771,8 @@ openNALShowChannel = function(slug) {
   return websiteOriginalOpenShow(slug);
 };
 document.getElementById('websiteArticleBack').onclick = () => { ++websiteArticleRequest; showPage(websiteArticleReturn); websiteSetNav(websiteArticleReturn === 'teamPage' ? 'teamsPage' : websiteArticleReturn); };
-document.getElementById('websiteShowsBack').onclick = () => { showPage('watchPage'); websiteSetNav('watchPage'); };
-document.getElementById('websiteVideoBack').onclick = () => { document.getElementById('websiteVideoContent').innerHTML = ''; if(websiteShowKind==='around'||websiteShowKind==='coaches'){openWebsiteShow(websiteShowKind);return;} showPage('websiteShowsPage'); websiteSetNav('watchPage'); };
+document.getElementById('websiteShowsBack').onclick = () => { if(websiteShowKind==='coaches'&&websiteCoachShowSlug){openWebsiteShow('coaches');return;} showPage('watchPage'); websiteSetNav('watchPage'); };
+document.getElementById('websiteVideoBack').onclick = () => { document.getElementById('websiteVideoContent').innerHTML = ''; if(websiteShowKind==='around'||websiteShowKind==='coaches'){openWebsiteShow(websiteShowKind,websiteCoachShowSlug);return;} showPage('websiteShowsPage'); websiteSetNav('watchPage'); };
 // Stop the dedicated episode player when navigating elsewhere.
 new MutationObserver(() => {
   if (document.getElementById('websiteVideoPage').style.display === 'none') document.getElementById('websiteVideoContent').innerHTML = '';
@@ -20583,7 +20612,7 @@ html body #teamPage[data-website-team] .team-menu-card .team-menu-icon svg text{
   for(const [id,path] of Object.entries(paths)){if(visible(id)){write(id==='watchPage'?(tabs[document.querySelector('#watchPage .network-tab.active')?.dataset.networkTab]||path):path);return;}}
  }
  const originalArticle=openWebsiteArticle;openWebsiteArticle=function(url){const u=new URL(url,location.href);const teamSlug=Object.keys(WEBSITE_TEAM_ARTICLE_HOSTS).find(slug=>WEBSITE_TEAM_ARTICLE_HOSTS[slug].replace(/^www\./,'')===u.hostname.replace(/^www\./,''));if(/^\/news\/[a-z0-9-]+\/?$/.test(u.pathname))write((teamSlug?'/teams/'+teamSlug:'')+u.pathname.replace(/\/$/,''));return originalArticle.apply(this,arguments);};
- const originalShow=openWebsiteShow;openWebsiteShow=function(kind){write('/watch/shows/'+shows[kind]);return originalShow.apply(this,arguments);};
+ const originalShow=openWebsiteShow;openWebsiteShow=function(kind,showSlug=''){write('/watch/shows/'+shows[kind]+(kind==='coaches'&&showSlug?'/'+encodeURIComponent(showSlug):''));return originalShow.apply(this,arguments);};
  async function restore(){restoring=true;document.getElementById('websiteRouteError').style.display='none';const path=decodeURI(location.pathname).replace(/\/$/,'')||'/';
   try{
    let match;
@@ -20608,6 +20637,7 @@ html body #teamPage[data-website-team] .team-menu-card .team-menu-icon svg text{
    else if((match=/^\/teams\/([a-z0-9-]+)\/news\/([a-z0-9-]+)$/.exec(path))){const host=WEBSITE_TEAM_ARTICLE_HOSTS[match[1]];if(!host)throw Error('Team not found');const r=await fetch('/data/teams.json');const d=await r.json();const team=(Array.isArray(d)?d:d.teams||[]).find(t=>t.slug===match[1]);if(team)openTeamHome(team);await openWebsiteArticle('https://'+host+'/news/'+match[2]);}
    else if((match=/^\/teams\/([a-z0-9-]+)$/.exec(path))){const r=await fetch('/data/teams.json');if(!r.ok)throw Error('Teams unavailable');const d=await r.json();const team=(Array.isArray(d)?d:d.teams||[]).find(t=>t.slug===match[1]);if(!team)throw Error('Team not found');openTeamHome(team);}
    else if((match=/^\/news\/([a-z0-9-]+)$/.exec(path))){await openWebsiteArticle('https://www.thenationalarenaleague.com/news/'+match[1]);}
+   else if((match=/^\/watch\/shows\/coaches-shows\/([a-z0-9-]+)$/.exec(path))){await openWebsiteShow('coaches',match[1]);}
    else if((match=/^\/watch\/shows\/([a-z0-9-]+)$/.exec(path))){const kind=Object.keys(shows).find(k=>shows[k]===match[1]);if(!kind)throw Error('Show not found');await openWebsiteShow(kind);}
    else if(Object.values(tabs).includes(path)||path==='/live'){showPage('watchPage');switchNetworkTab(path==='/live'?'live-channel':Object.keys(tabs).find(k=>tabs[k]===path));}
    else if(path==='/fan-forum'){openFanForum();}

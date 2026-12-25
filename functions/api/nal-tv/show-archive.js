@@ -7,6 +7,17 @@ function videoURL(raw){try{const u=new URL(raw);if(u.protocol!=='https:'||u.user
 export async function onRequestGet({env,request}){
  const kind=new URL(request.url).searchParams.get('kind');if(!['around','coaches'].includes(kind))return json({error:'Unknown archive'},404);
  if(!env.NAL_FEATURED_DB)return json({error:'Catalog unavailable'},503);
+ const art=new URL(request.url).searchParams.get('art');
+ if(art){
+   const slots={'inside-the-slaughterhouse':'series:nal-network/Inside the Slaughterhouse','sound-the-siren':'series:nal-team-southwest-kansas/Sound the Siren'};
+   if(kind!=='coaches'||!Object.hasOwn(slots,art))return json({error:'Artwork not found'},404);
+   try{
+     const row=await env.NAL_FEATURED_DB.prepare('SELECT image FROM tv_feature WHERE slot=?').bind(slots[art]).first();
+     const data=String(row?.image||'').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+     if(!data)return json({error:'Artwork not found'},404);
+     return new Response(Uint8Array.from(atob(data[2]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/'+data[1],'Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
+   }catch{return json({error:'Artwork unavailable'},503);}
+ }
  try{
  const isAround=kind==='around';
  const legacy= isAround?Promise.resolve([]):fetch('https://nal-network-video-api.bikard.workers.dev/videos?category=Coaches%20Shows',{signal:AbortSignal.timeout(6000)}).then(async r=>{if(!r.ok)return [];const p=await r.json();return p.ok&&Array.isArray(p.videos)?p.videos.filter(v=>v.status==='Published'&&v.category==='Coaches Shows'&&/^\d{4}-\d{2}-\d{2}$/.test(v.publishDate)&&v.publishDate<=new Date().toISOString().slice(0,10)):[]}).catch(()=>[]);
@@ -40,7 +51,7 @@ export async function onRequestGet({env,request}){
    const show=String(item.show||'').toLowerCase();
    if(show==='inside the slaughterhouse')teamSlugs.push('omaha-beef');
    if(['sound the siren','sound the sirens'].includes(show))teamSlugs.push('southwest-kansas-storm');
-   data.push({id:String(match?.id||item.id),title:item.title,description:item.description||match?.description||'',url,image,episode,year:Number(item.year)||0,airDate:item.air_date||match?.publishDate||'',central:true,teamSlugs:[...new Set(teamSlugs)],team:match?.team||item.teams||''});
+   data.push({id:String(match?.id||item.id),title:item.title,description:item.description||match?.description||'',url,image,episode,year:Number(item.year)||0,airDate:item.air_date||match?.publishDate||'',central:true,showName:item.show||'',teamSlugs:[...new Set(teamSlugs)],team:match?.team||item.teams||''});
  }
  data.sort((a,b)=>isAround?(b.year-a.year||b.episode-a.episode||b.airDate.localeCompare(a.airDate)):(b.episode-a.episode||b.airDate.localeCompare(a.airDate)||a.title.localeCompare(b.title)));
  return json({success:true,data});
