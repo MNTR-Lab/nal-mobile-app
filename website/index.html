@@ -9547,14 +9547,7 @@ html body #socialPage .nal-social-wrap{padding-top:18px!important;}
       <div class="home-network-layout">
         <div>
           <div class="home-network-main home-lightcast-player" id="networkHomeFeaturedVideo">
-            <iframe
-              src="https://www.lightcast.com/embed/player.php?id=72119&type=vod"
-              title="NAL Network"
-              referrerpolicy="no-referrer-when-downgrade"
-              frameborder="0"
-              allow="fullscreen; picture-in-picture"
-              allowfullscreen
-            ></iframe>
+            <div class="website-status" role="status">Loading the latest NAL Network program…</div>
           </div>
           <div class="home-network-caption">
             Featured NAL Network Program
@@ -19524,18 +19517,47 @@ function websitePlayerMarkup(item, channelId) {
   const src = websiteVideoEmbed(item, channelId);
   return src ? `<div class="website-video-frame"><iframe src="${websiteEscape(src)}" title="${websiteEscape(item.title || 'NAL Network video')}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>` : '<p>Playback is unavailable for this item.</p>';
 }
+let homeLatestRequest = 0;
+async function mountHomeLatestVideo() {
+  const page = document.getElementById('homePage');
+  const host = document.getElementById('networkHomeFeaturedVideo');
+  if (!page || !host || page.style.display === 'none') return;
+  const request = ++homeLatestRequest;
+  const title = page.querySelector('.home-network-caption');
+  const description = page.querySelector('.home-network-caption-small');
+  host.innerHTML = '<div class="website-status" role="status">Loading the latest NAL Network program…</div>';
+  try {
+    const response = await fetch('/api/nal-tv/featured', {cache:'no-store'});
+    const item = await response.json();
+    if(!response.ok || !item.title || !item.url) throw Error('Featured program unavailable');
+    if(request !== homeLatestRequest || page.style.display === 'none') return;
+    const video = document.createElement('video');
+    video.controls = true; video.playsInline = true; video.preload = 'metadata';
+    video.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;background:#000;';
+    video.setAttribute('aria-label', item.title);
+    if(item.poster) video.poster = item.poster;
+    video.src = item.url;
+    host.replaceChildren(video);
+    title.textContent = item.title;
+    description.textContent = item.description || 'Latest NAL Network program';
+  } catch (_) {
+    if(request !== homeLatestRequest || page.style.display === 'none') return;
+    title.textContent = 'Featured NAL Network Program';
+    description.textContent = 'Latest NAL Network program';
+    host.innerHTML = '<div class="website-status">The featured program is temporarily unavailable.<br><button type="button" class="website-action">TRY AGAIN</button></div>';
+    host.querySelector('button').onclick = mountHomeLatestVideo;
+  }
+}
 async function mountWebsiteFeaturedVideo() {
-  const hosts = ['networkHomeFeaturedVideo', 'networkPageFeaturedVideo'].map(id => document.getElementById(id)).filter(Boolean);
+  mountHomeLatestVideo();
+  const hosts = ['networkPageFeaturedVideo'].map(id => document.getElementById(id)).filter(Boolean);
   hosts.forEach(h => h.innerHTML = '<div class="website-status" role="status">Loading the latest NAL Network program…</div>');
   try {
     const items = await websiteCatalog(); const item = items[0]; websiteFeaturedItem = item;
     if (!item) throw new Error('No featured program');
     hosts.forEach(h => h.innerHTML = h.closest('.app-page')?.style.display === 'none' ? '' : websitePlayerMarkup(item, '72124'));
-    document.querySelector('#homePage .home-network-caption').textContent = item.title;
     const watchTitle=document.getElementById('watchFeaturedTitle');if(watchTitle) watchTitle.textContent=item.title;
     const watchDescription=document.getElementById('watchFeaturedDescription');if(watchDescription) watchDescription.textContent=item.description || 'Latest NAL Network program';
-    const small = document.querySelector('#homePage .home-network-caption-small');
-    if (small) small.textContent = item.description || 'Latest NAL Network program';
   } catch (_) {
     hosts.forEach(h => { h.innerHTML = '<div class="website-status">The featured program is temporarily unavailable.<br><button type="button" class="website-action">TRY AGAIN</button></div>'; h.querySelector('button').onclick = mountWebsiteFeaturedVideo; });
   }
@@ -19668,7 +19690,10 @@ for (const pageId of ['homePage','watchPage']) {
   const host = page?.querySelector(pageId === 'homePage' ? '#networkHomeFeaturedVideo' : '#networkPageFeaturedVideo');
   if (!page || !host) continue;
   new MutationObserver(() => {
-    if (page.style.display === 'none') host.innerHTML = '';
+    if (pageId === 'homePage') {
+      if (page.style.display === 'none') { ++homeLatestRequest; host.replaceChildren(); }
+      else if (!host.firstElementChild) mountHomeLatestVideo();
+    } else if (page.style.display === 'none') host.innerHTML = '';
     else if (websiteFeaturedItem && !host.querySelector('iframe')) host.innerHTML = websitePlayerMarkup(websiteFeaturedItem, '72124');
   }).observe(page, { attributes: true, attributeFilter: ['style'] });
 }
