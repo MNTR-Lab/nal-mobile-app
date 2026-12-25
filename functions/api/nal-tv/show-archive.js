@@ -11,8 +11,8 @@ export async function onRequestGet({env,request}){
  const isAround=kind==='around';
  const legacy= isAround?Promise.resolve([]):fetch('https://nal-network-video-api.bikard.workers.dev/videos?category=Coaches%20Shows',{signal:AbortSignal.timeout(6000)}).then(async r=>{if(!r.ok)return [];const p=await r.json();return p.ok&&Array.isArray(p.videos)?p.videos.filter(v=>v.status==='Published'&&v.category==='Coaches Shows'&&/^\d{4}-\d{2}-\d{2}$/.test(v.publishDate)&&v.publishDate<=new Date().toISOString().slice(0,10)):[]}).catch(()=>[]);
  const sql=`
- SELECT c.title,c.description,c.source_url,c.art_id,c.thumbnail_url,
-   json_extract(c.organization,'$.show') AS show,json_extract(c.organization,'$.episode') AS episode,
+ SELECT c.id,c.title,c.description,c.source_url,c.art_id,c.thumbnail_url,m.channels,
+   json_extract(c.organization,'$.show') AS show,json_extract(c.organization,'$.episode') AS episode,json_extract(c.organization,'$.teams') AS teams,
    json_extract(c.organization,'$.air_date') AS air_date,json_extract(c.organization,'$.year') AS year,
    m.episode AS tv_episode,m.vod,
    (m.vod=1 AND EXISTS(SELECT 1 FROM json_each(m.channels) WHERE value='nal-network')
@@ -36,7 +36,11 @@ export async function onRequestGet({env,request}){
    const episode=Number(String(item.tv_episode||item.episode||'').match(/\d+/)?.[0])||0;
    const k=key(item.title);if(seen.has(k))continue;seen.add(k);
    const image=/^[a-f0-9-]{36}$/.test(item.art_id||'')?'/api/nal-tv/artwork?id='+item.art_id:match?.thumbnailUrl||'';
-   data.push({title:item.title,description:item.description||match?.description||'',url,image,episode,year:Number(item.year)||0,airDate:item.air_date||match?.publishDate||'',central:true});
+   let teamSlugs=[];try{teamSlugs=JSON.parse(item.channels||'[]').filter(x=>typeof x==='string'&&x.startsWith('nal-team-')).map(x=>x.slice(9));}catch{}
+   const show=String(item.show||'').toLowerCase();
+   if(show==='inside the slaughterhouse')teamSlugs.push('omaha-beef');
+   if(['sound the siren','sound the sirens'].includes(show))teamSlugs.push('southwest-kansas-storm');
+   data.push({id:String(match?.id||item.id),title:item.title,description:item.description||match?.description||'',url,image,episode,year:Number(item.year)||0,airDate:item.air_date||match?.publishDate||'',central:true,teamSlugs:[...new Set(teamSlugs)],team:match?.team||item.teams||''});
  }
  data.sort((a,b)=>isAround?(b.year-a.year||b.episode-a.episode||b.airDate.localeCompare(a.airDate)):(b.episode-a.episode||b.airDate.localeCompare(a.airDate)||a.title.localeCompare(b.title)));
  return json({success:true,data});

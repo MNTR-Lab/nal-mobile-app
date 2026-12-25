@@ -16973,16 +16973,21 @@ async function loadNALTeamEditorial(){
   const slug=activeNALTeamSlug;
   const rows=Object.fromEntries(Object.keys(NAL_TEAM_EDITORIAL).map(key=>[key,document.getElementById('nalTeamRow-'+key)]));
   Object.values(rows).forEach(row=>{if(row)row.innerHTML='<div class="wheeling-row-loading">Loading videos...</div>';});
-  try{
-    const response=await fetch(NAL_TEAM_EDITORIAL_API+'/videos',{cache:'no-store'});
-    const data=await response.json();
-    if(!response.ok||!data.ok||!Array.isArray(data.videos))throw Error('Video library unavailable');
-    for(const key of Object.keys(NAL_TEAM_EDITORIAL)){
-      nalTeamMediaBucket(slug)[key]=nalEditorialItems(data.videos,slug,key);
-      if(activeNALTeamSlug===slug&&rows[key]?.isConnected)renderNALTeamRow(key);
-    }
-  }catch(_){
-    for(const row of Object.values(rows))if(row?.isConnected)row.innerHTML='<div class="wheeling-empty-row">Unable to load videos right now.</div>';
+  const [legacy,central]=await Promise.allSettled([
+    fetch(NAL_TEAM_EDITORIAL_API+'/videos',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||!d.ok||!Array.isArray(d.videos))throw Error('Video library unavailable');return d.videos;}),
+    fetch('/api/nal-tv/show-archive?kind=coaches',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.data))throw Error('Central catalog unavailable');return d.data;})
+  ]);
+  for(const key of Object.keys(NAL_TEAM_EDITORIAL)){
+    const previous=legacy.status==='fulfilled'?nalEditorialItems(legacy.value,slug,key):[];
+    if(key==='coaches'){
+      const primary=central.status==='fulfilled'?central.value.filter(v=>v.central&&(v.teamSlugs?.some(t=>t===slug||nalEditorialTeamMatch(t,slug))||nalEditorialTeamMatch(v.team,slug))).map(v=>({...v,thumbnailUrl:v.image,playbackUrl:v.url})): [];
+      const seen=new Set();const final=[];
+      for(const v of [...primary,...previous]){const k=archiveEpisodeKey(v.title);if(!k||seen.has(k))continue;seen.add(k);final.push(v);}
+      nalTeamMediaBucket(slug)[key]=final;
+    }else if(legacy.status==='fulfilled'){nalTeamMediaBucket(slug)[key]=previous;}
+    if(activeNALTeamSlug!==slug||!rows[key]?.isConnected)continue;
+    if(legacy.status==='rejected'&&(key!=='coaches'||central.status==='rejected')){rows[key].innerHTML='<div class="wheeling-empty-row">Unable to load videos right now.</div>';continue;}
+    renderNALTeamRow(key);
   }
 }
 function nalEditorialYouTubeEmbed(raw){
@@ -17003,8 +17008,8 @@ function openNALTeamEditorialVideo(key,index){
   setNALTeamRouteView({slug:activeNALTeamSlug,key,id:String(item.id)});
   setWheelingTeamView(false);
   setLightcastModalHeading(team.name+' — '+NAL_TEAM_EDITORIAL[key]);
-  const src=NAL_TEAM_EDITORIAL_API+'/stream?id='+encodeURIComponent(item.id);
-  const youtube=nalEditorialYouTubeEmbed(item.playbackUrl);
+  const src=item.central?item.url:NAL_TEAM_EDITORIAL_API+'/stream?id='+encodeURIComponent(item.id);
+  const youtube=item.central?'':nalEditorialYouTubeEmbed(item.playbackUrl);
   const player=youtube ? `<iframe src="${lightcastEscape(youtube)}" title="${lightcastEscape(item.title||'NAL team video')}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` : `<video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;background:#000" src="${lightcastEscape(src)}" ${item.thumbnailUrl?'poster="'+lightcastEscape(item.thumbnailUrl)+'"':''}></video>`;
 
   content.innerHTML=`<div class="lightcast-test-view-head"><button type="button" class="lightcast-test-back" id="nalTeamEditorialBack">‹ BACK</button><div class="lightcast-test-view-title"><h2>NOW PLAYING</h2><p>${lightcastEscape(team.name)}</p></div></div><div class="lightcast-video-wrap">${player}</div><div class="lightcast-video-meta"><h2>${lightcastEscape(item.title||'Video')}</h2>${item.description?'<p>'+lightcastEscape(item.description)+'</p>':''}<p id="nalTeamEditorialPlaybackError" hidden>Unable to play this video right now.</p></div>`;
@@ -19623,13 +19628,14 @@ async function openCentralShowArchive(kind,host) {
  if(around)choose(0,false);
 }
 async function openWebsiteShow(kind) {
+  if(kind==='coaches'){location.replace('/watch/team-channels');return;}
   websiteShowKind = kind;
   if (typeof closeLightcastTest === 'function') closeLightcastTest();
   showPage('websiteShowsPage'); websiteSetNav('watchPage');
   const title = kind === 'coaches' ? 'COACHES’ SHOWS' : kind === 'gameday' ? 'NAL GAMEDAY' : 'AROUND THE NAL';
   document.getElementById('websiteShowsTitle').textContent = title;
   const host = document.getElementById('websiteShowsContent');
-  if(kind==='around'||kind==='coaches')return openCentralShowArchive(kind,host);
+  if(kind==='around')return openCentralShowArchive(kind,host);
   ++centralArchiveRequest;
   if (kind === 'gameday') {
     websiteShowItems = [];
