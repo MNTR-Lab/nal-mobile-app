@@ -155,6 +155,27 @@ def correct_venue_description(game):
     return game
 
 
+# Commissioner-confirmed kickoff correction for the May 8, 2027 Colorado home game.
+# Only normalize the exact erroneous imported interval; leave provider updates intact.
+def correct_confirmed_kickoff(game):
+    if (str(game.get("event_id")) == "388652" and
+            game.get("channel_team") == "Colorado Spartans" and
+            game.get("title") == "Pueblo Punishers vs Colorado Spartans" and
+            game.get("start_time_utc") == "2027-05-08 12:30:00" and
+            game.get("end_time_utc") == "2027-05-08 15:35:00" and
+            game.get("start_time") == "2027-05-08 08:30:00" and
+            game.get("end_time") == "2027-05-08 11:35:00" and
+            game.get("timezone") == "US/Eastern"):
+        game.update(start_time="2027-05-08 20:30:00",
+                    end_time="2027-05-08 23:35:00",
+                    start_time_utc="2027-05-09 00:30:00",
+                    end_time_utc="2027-05-09 03:35:00")
+        countdown = game.get("seconds_until_start")
+        if isinstance(countdown, (int, float)):
+            game["seconds_until_start"] = countdown + 43200
+    return game
+
+
 def normalize_events(
     data,
     team_name,
@@ -268,7 +289,7 @@ def normalize_events(
             "home_team": None,
         }
 
-        games.append(correct_venue_description(game))
+        games.append(correct_confirmed_kickoff(correct_venue_description(game)))
 
     return games
 
