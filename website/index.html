@@ -8540,6 +8540,11 @@ html { scroll-padding-top:176px; }
 .website-article-body blockquote { padding:16px 24px; margin:20px 0; border-left:4px solid #e31b23; background:#102b49; }
 .website-article-source { font-size:12px; margin-top:32px; color:#aabbd0; }
 .website-episode-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.website-central-episodes .website-episode-grid{gap:14px;}
+@media(min-width:1000px){.website-central-episodes .website-episode-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media(min-width:768px) and (max-width:999px){.website-central-episodes .website-episode-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.website-central-episodes .website-episode-card strong{font-size:14px;padding:10px 12px 6px;}
+.website-central-episodes .website-episode-card span{padding:0 12px 12px;font-size:10px;}
 .website-episode-grid.website-coach-show-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
 .website-coach-show-grid .website-episode-card img{aspect-ratio:16/9;object-fit:contain;background:#07172b;}
 @media(max-width:540px){.website-episode-grid.website-coach-show-grid{grid-template-columns:1fr;}}
@@ -19609,7 +19614,7 @@ async function archiveLegacyItems(kind){
 async function openCentralShowArchive(kind,host,showSlug='') {
  const seq=++centralArchiveRequest,around=kind==='around',channel=around||!!showSlug;
  websiteShowItems=[];
- host.innerHTML=channel?'<div id="websiteShowChannelPlayer" class="website-video-frame"><p class="website-status">Loading latest episode…</p></div><h2 class="website-show-episodes-heading">EPISODES</h2><div id="websiteShowEpisodeList" role="status">Loading episodes…</div>':'<p class="website-status" role="status">Loading episodes…</p>';
+ host.innerHTML=channel?'<div id="websiteShowChannelPlayer" class="website-video-frame"><p class="website-status">Loading latest episode…</p></div><h2 class="website-show-episodes-heading">EPISODES</h2><div id="websiteShowEpisodeList" class="website-central-episodes" role="status">Loading episodes…</div>':'<p class="website-status" role="status">Loading episodes…</p>';
  const list=channel?host.querySelector('#websiteShowEpisodeList'):host;
  const result=await Promise.allSettled([
    fetch('/api/nal-tv/show-archive?kind='+kind,{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.data))throw Error('Catalog unavailable');return d.data;}),
