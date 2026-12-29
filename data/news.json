@@ -1,7 +1,15 @@
 {
-  "updatedAt": "2026-12-29T16:38:16.318810+00:00",
+  "updatedAt": "2026-12-29T22:28:54.974021+00:00",
   "source": "https://www.thenationalarenaleague.com/",
   "articles": [
+    {
+      "title": "NAL Launches League-Wide Mascot Adventure to Inspire the Next Generation of Football Fans",
+      "url": "https://www.thenationalarenaleague.com/news/launches-league-wide-mascot-adventure-to-inspire-t",
+      "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-a954374a-4aaa-4555-83a4-98d8aab93a6c/1798541814-1223.png",
+      "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
+      "date": "2026-12-29T17:35:00+00:00",
+      "category": "NAL NEWS"
+    },
     {
       "title": "🏈 MONDAY MORNING RECAP 🏈",
       "url": "https://www.thenationalarenaleague.com/news/monday-morning-recap",
@@ -24,14 +32,6 @@
       "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-b1d4d5a2-eed0-461d-96ef-2a8d721fccd6/1796662042-1223.png",
       "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
       "date": "2026-12-07T16:46:00+00:00",
-      "category": "NAL NEWS"
-    },
-    {
-      "title": "Fan Choice Friday Ends in a Tie, Setting Up a Doubleheader on the NAL Network",
-      "url": "https://www.thenationalarenaleague.com/news/fan-choice-friday-ends-in-a-tie-setting-up-a-doubl",
-      "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-bfcd1155-e9e8-42fd-88e0-943d22c030c9/1796401493-1223.png",
-      "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
-      "date": "2026-12-04T16:20:00+00:00",
       "category": "NAL NEWS"
     }
   ]
