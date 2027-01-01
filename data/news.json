@@ -1,7 +1,15 @@
 {
-  "updatedAt": "2027-01-01T16:02:29.636305+00:00",
+  "updatedAt": "2027-01-01T22:12:12.005258+00:00",
   "source": "https://www.thenationalarenaleague.com/",
   "articles": [
+    {
+      "title": "National Arena League Puts the Entire League in the Palm of Your Hand with Updated Mobile App",
+      "url": "https://www.thenationalarenaleague.com/news/national-arena-league-puts-the-entire-league-in-th",
+      "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-e452ec88-c333-4d95-8d77-34c7507ba706/1798822903-1223.png",
+      "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
+      "date": "2027-01-01T17:00:00+00:00",
+      "category": "NAL NEWS"
+    },
     {
       "title": "NAL Launches League-Wide Mascot Adventure to Inspire the Next Generation of Football Fans",
       "url": "https://www.thenationalarenaleague.com/news/launches-league-wide-mascot-adventure-to-inspire-t",
@@ -24,14 +32,6 @@
       "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-e025ef7c-b042-4b1c-b18a-531cdfe02c23/1796937899-1223.png",
       "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
       "date": "2026-12-10T21:22:00+00:00",
-      "category": "NAL NEWS"
-    },
-    {
-      "title": "Fan Choice Friday Returns After First-Ever Tie",
-      "url": "https://www.thenationalarenaleague.com/news/fan-choice-friday-returns-after-first-ever-tie",
-      "image": "https://digitalshift-assets.sfo2.cdn.digitaloceanspaces.com/pw/2f77fc4a-2c6f-4835-8918-ed31460e3e56/p-b1d4d5a2-eed0-461d-96ef-2a8d721fccd6/1796662042-1223.png",
-      "description": "The National Arena League (NAL) is a premier professional indoor football league delivering high-speed, high-scoring action in cities across the United Sta",
-      "date": "2026-12-07T16:46:00+00:00",
       "category": "NAL NEWS"
     }
   ]
