@@ -9370,6 +9370,7 @@ html body #socialPage .nal-social-wrap{padding-top:18px!important;}
     <button type="button" class="nav-button" data-page="socialPage" aria-label="Social"><span class="website-nav-label">Social</span></button>
 
     <button class="nav-button" data-page="shopPage" aria-label="Shop"><span class="website-nav-label">Shop</span></button>
+    <a id="nalLeaguePortalLink" href="https://portal.nal-network.com/">League Portal</a>
   </nav>
 <section id="nalSiteTicker" class="nal-site-ticker" aria-label="NAL news ticker">
  <iframe id="nalSiteTickerFrame" title="Latest NAL news and announcements" tabindex="-1" referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -21660,7 +21661,10 @@ html body #shopPage #nalShopHome>.nal-shop-campaign{margin-top:15px!important;}
 <style id="nal-mobile-navigation">
 /* Responsive navigation: desktop stays intact; phones use expandable menus. */
 .nal-mobile-menu-toggle{display:none;}
+html body #website-navigation #nalLeaguePortalLink{display:none!important;}
 @media(max-width:750px){
+html body #website-navigation #nalLeaguePortalLink{display:flex!important;align-items:center;justify-content:flex-start;box-sizing:border-box;width:100%;min-height:46px;padding:0 12px;color:#fff!important;background:transparent;text-decoration:none;font:900 14px/1.2 Arial,Helvetica,sans-serif;text-transform:uppercase;border-bottom:1px solid #ffffff15;}
+html body #website-navigation #nalLeaguePortalLink:focus-visible{outline:2px solid #fff;outline-offset:-2px;}
 html,body{max-width:100%;overflow-x:clip;}
 .nal-mobile-menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:12px 16px;border:0;border-bottom:1px solid #ffffff20;background:#06172b;color:#fff;font:700 13px/1.2 Arial,sans-serif;letter-spacing:.5px;text-align:left;cursor:pointer;box-sizing:border-box;}
 .nal-mobile-menu-toggle .nal-menu-bars{font-size:21px;line-height:1;}
